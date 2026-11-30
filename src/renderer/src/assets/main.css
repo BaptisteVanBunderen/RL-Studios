@@ -1,9 +1,5 @@
 @import 'tailwindcss';
 
-/* Direction graphique A de la maquette : fond sombre, bleu et orange du logo.
-   Bleu = victoires et états sains ; orange = actions et série.
-   Les polices Archivo / IBM Plex sont celles de la maquette, avec repli sur des polices système
-   en attendant de les embarquer (l'application doit fonctionner hors ligne). */
 @theme {
   --color-bg: #0c0f14;
   --color-side: #080b10;
@@ -45,7 +41,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Barres de défilement discrètes, assorties au thème */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-hover) transparent;
@@ -61,7 +56,6 @@ input[type='number']::-webkit-outer-spin-button {
   margin: 0;
 }
 
-/* Couche de placement à la souris : fenêtre transparente, le fond est dessiné par la page. */
 html.edit-layer,
 html.edit-layer body,
 html.edit-layer #root {

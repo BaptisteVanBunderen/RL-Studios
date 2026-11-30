@@ -27,7 +27,7 @@ describe('Services : pack entier, session corrigée, écran', () => {
       overlaysDir: join(base, 'overlays'),
       sdkSource: '',
       overlayPort: 0,
-      gameWebPort: 1, // jamais ouvert : ne touche pas au vrai jeu (49124)
+      gameWebPort: 1,
       ...(display ? { getDisplays: () => [display as never] } : {})
     })
     started.push(services)

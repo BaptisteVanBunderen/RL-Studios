@@ -6,9 +6,7 @@ import { ID_PATTERN, type LoadedPack } from '@core/index'
 import { resolveInside } from './safePath'
 
 export interface RouteDeps {
-  /** Pack chargé et valide, ou `undefined`. Appelé à chaque requête : un rechargement des packs est vu tout de suite. */
   getPack: (id: string) => LoadedPack | undefined
-  /** Code du SDK, servi tel quel à `/sdk/rlstudio.js`. */
   sdkSource: string
 }
 
@@ -43,17 +41,7 @@ export function contentTypeFor(path: string): string {
   return MIME_TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream'
 }
 
-/**
- * Insère `<base href>` dans une page HTML, pour que ses URL relatives (`session.css`,
- * `../img/logo.png`) se résolvent par rapport à l'emplacement du fichier dans le pack, alors que
- * la page est servie à `/overlay/<pack>/<module>` (sans extension ni sous-dossier).
- *
- * Sans `<head>`, on insère après le doctype (avant lui, le navigateur passerait en mode
- * « quirks »), et à défaut en tête. Une page qui déclare déjà son `<base>` est laissée telle quelle.
- */
 export function injectBase(html: string, href: string): string {
-  // On cherche dans une copie où les commentaires sont blanchis (même longueur, donc mêmes
-  // positions) : un commentaire qui parle de `<base>` ou de `<head>` ne doit rien changer.
   const visible = html.replace(/<!--[\s\S]*?-->/g, (comment) => ' '.repeat(comment.length))
   if (/<base[\s>]/i.test(visible)) return html
   const tag = `<base href="${href}">`
@@ -85,16 +73,12 @@ function send(res: ServerResponse, status: number, body: string, headers: Header
   res.end(body)
 }
 
-/**
- * Découpe le chemin de la requête en segments décodés. `null` si l'un d'eux est dangereux.
- * On n'utilise PAS `new URL(req.url)` : `//hote/x` y serait lu comme un hôte, pas comme un chemin.
- */
 function parseSegments(url: string | undefined): string[] | null {
   const path = (url ?? '/').split('?')[0].split('#')[0]
   if (!path.startsWith('/')) return null
 
   const raw = path.slice(1).split('/')
-  if (raw[raw.length - 1] === '') raw.pop() // une barre finale est tolérée
+  if (raw[raw.length - 1] === '') raw.pop()
   const segments: string[] = []
   for (const part of raw) {
     let segment: string
@@ -103,7 +87,6 @@ function parseSegments(url: string | undefined): string[] | null {
     } catch {
       return null
     }
-    // « : » refuse les lecteurs Windows (C:) et les flux alternatifs NTFS (fichier::$DATA).
     if (segment === '' || segment === '.' || segment === '..' || /[\\/:\0]/.test(segment)) {
       return null
     }
@@ -112,13 +95,6 @@ function parseSegments(url: string | undefined): string[] | null {
   return segments
 }
 
-/**
- * Routes HTTP du serveur d'overlays :
- * - `/sdk/rlstudio.js` : le SDK ;
- * - `/overlay/<pack>/<module>` : la page d'un module (avec `<base>` injecté) ;
- * - `/overlay/<pack>/<chemin>` : un fichier du pack (styles, scripts, images, polices…).
- * Tout le reste : 404. Seules les méthodes GET et HEAD sont acceptées.
- */
 export function createRequestHandler(
   deps: RouteDeps
 ): (req: IncomingMessage, res: ServerResponse) => void {
@@ -151,7 +127,6 @@ async function handle(req: IncomingMessage, res: ServerResponse, deps: RouteDeps
   const pack = deps.getPack(packId)
   if (!pack) return send(res, 404, 'Pack introuvable')
 
-  // Un seul segment qui est l'identifiant d'un module : la page du module.
   if (rest.length === 1) {
     const module = pack.manifest.modules.find((m) => m.id === rest[0])
     if (module) {
@@ -170,14 +145,13 @@ async function handle(req: IncomingMessage, res: ServerResponse, deps: RouteDeps
     }
   }
 
-  // Sinon : un fichier du pack, strictement à l'intérieur de son dossier.
   const file = await resolveInside(pack.dir, rest)
   if (!file?.isFile) return send(res, 404, 'Introuvable')
 
   res.writeHead(200, {
     'Content-Type': contentTypeFor(file.path),
     'Content-Length': file.size,
-    'Cache-Control': 'no-store', // les packs sont éditables : toujours la version du disque
+    'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff'
   })
   if (head) return void res.end()

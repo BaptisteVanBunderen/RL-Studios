@@ -70,7 +70,6 @@ describe('OverlayServer : modules et réglages', () => {
     packs = new Map([['demo', await createDemoPack(base)]])
     const defaults = packSource(packs)
     settingsNow = null
-    // Les réglages peuvent être remplacés par le test (valeurs de l'utilisateur).
     source = {
       getPack: defaults.getPack,
       getSettings: (p, m) => settingsNow ?? defaults.getSettings(p, m)
@@ -90,16 +89,16 @@ describe('OverlayServer : modules et réglages', () => {
 
   describe('?module=<pack>/<module>', () => {
     it('envoie d’abord les réglages du module, puis les topics de son champ data', async () => {
-      const c = await open(server.port, '?module=demo/bar') // data: ['session']
+      const c = await open(server.port, '?module=demo/bar')
       await waitFor(() => c.messages.length === 2)
       await sleep(30)
       expect(c.types()).toEqual(['settings', 'session'])
-      expect(c.messages[0].payload).toEqual({ color: '#ff0000' }) // défauts du manifeste
+      expect(c.messages[0].payload).toEqual({ color: '#ff0000' })
       expect(c.messages[1].payload).toEqual(session(2))
     })
 
     it('un autre module reçoit d’autres topics', async () => {
-      const c = await open(server.port, '?module=demo/nohead') // data: ['match', 'event']
+      const c = await open(server.port, '?module=demo/nohead')
       await waitFor(() => c.messages.length === 2)
       await sleep(30)
       expect(c.types()).toEqual(['settings', 'match'])

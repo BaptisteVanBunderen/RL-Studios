@@ -45,7 +45,7 @@ describe('Services : langue de l’interface', () => {
     services.onLanguage((l) => seen.push(l))
 
     expect(await services.setLanguage('en')).toBe('en')
-    await services.setLanguage('en') // inchangée : aucune notification de plus
+    await services.setLanguage('en')
     expect(seen).toEqual(['en'])
     expect(services.getState().language).toBe('en')
 
@@ -54,7 +54,6 @@ describe('Services : langue de l’interface', () => {
 
     await services.stop()
     started.pop()
-    // le choix de l'utilisateur l'emporte sur la langue du système
     expect((await create('fr')).getState().language).toBe('en')
   })
 

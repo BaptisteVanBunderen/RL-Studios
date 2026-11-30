@@ -12,13 +12,6 @@ import {
 } from '@core/index'
 import { useAppState } from '../useAppState'
 
-/**
- * Couche de placement à la souris : plein écran, transparente, au-dessus des overlays (qui, eux,
- * ne reçoivent jamais la souris). Chaque overlay actif y a un cadre qu'on déplace, et dont on tire
- * le coin bas-droit pour changer l'échelle (proportions verrouillées). Chaque geste est envoyé au
- * processus principal, qui enregistre et déplace la vraie fenêtre en direct.
- */
-
 interface Draft {
   position: Position
   scale: number
@@ -35,14 +28,11 @@ export function EditLayer(): React.JSX.Element {
   const [lastPacks, setLastPacks] = useState(state?.packs)
   const [problem, setProblem] = useState<string | null>(null)
 
-  // Un brouillon n'a de sens que pendant un geste : dès que le main renvoie l'état, hors geste,
-  // on repart de ce qu'il a enregistré.
   if (state && state.packs !== lastPacks) {
     setLastPacks(state.packs)
     if (!gesture) setDrafts({})
   }
 
-  // Envoi au main : un seul appel à la fois, et seulement la dernière valeur en attente.
   const queue = useRef(new Map<string, Draft>())
   const busy = useRef(false)
   const flush = (): void => {
@@ -90,7 +80,6 @@ export function EditLayer(): React.JSX.Element {
     flush()
   }
 
-  /** Position de la souris dans le repère de l'écran (la couche couvre la zone de travail). */
   const pointer = (event: React.PointerEvent): { x: number; y: number } => ({
     x: area.x + event.clientX,
     y: area.y + event.clientY
@@ -136,7 +125,6 @@ export function EditLayer(): React.JSX.Element {
     } else {
       const scale = scaleFromDrag(module.size, gesture.topLeft, p, area)
       const size = scaledSize(module.size, scale)
-      // le coin haut-gauche reste en place : seul le coin bas-droit suit la souris
       update(module, { position: offsetFromPosition(anchor, gesture.topLeft, size, area), scale })
     }
   }

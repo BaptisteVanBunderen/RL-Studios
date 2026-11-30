@@ -4,14 +4,11 @@ import { useApp } from '../appContext'
 import { CheckIcon } from './icons'
 import { Button, Panel, PanelTitle } from './ui'
 
-/** Copie un texte ; l'API moderne d'abord, sinon l'ancienne méthode (page sans focus, etc.). */
 async function copyText(text: string, failure: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text)
     return
-  } catch {
-    /* repli ci-dessous */
-  }
+  } catch {}
   const area = document.createElement('textarea')
   area.value = text
   area.style.position = 'fixed'
@@ -23,7 +20,6 @@ async function copyText(text: string, failure: string): Promise<void> {
   if (!ok) throw new Error(failure)
 }
 
-/** Lien du module pour une source « Navigateur » d'OBS, prêt à être copié-collé. */
 export function ObsPanel({ module }: { module: ModuleSummary }): React.JSX.Element {
   const { state, report, tr } = useApp()
   const [copied, setCopied] = useState(false)

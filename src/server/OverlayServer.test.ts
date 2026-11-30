@@ -5,20 +5,14 @@ import WebSocket from 'ws'
 import type { MatchState, OverlayMessage, SessionState } from '@core/index'
 import { OverlayServer } from './OverlayServer'
 
-// ---------------------------------------------------------------------------------------------
-// Outils
-// ---------------------------------------------------------------------------------------------
-
 interface Client {
   ws: WebSocket
   messages: OverlayMessage[]
-  /** Types reçus, dans l'ordre. */
   types: () => string[]
 }
 
 const clients: WebSocket[] = []
 
-/** Ouvre un client et attend l'ouverture. `headers` sert à simuler un navigateur (Origin). */
 async function open(
   port: number,
   query = '',
@@ -35,7 +29,6 @@ async function open(
   return { ws, messages, types: () => messages.map((m) => m.type) }
 }
 
-/** Tente une connexion qui doit être refusée ; renvoie le code HTTP de la réponse. */
 function rejected(url: string, headers: Record<string, string> = {}): Promise<number> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url, { headers })
@@ -83,8 +76,6 @@ const match = (timeSeconds: number): MatchState => ({
   maxBallSpeed: 0,
   demosTaken: 0
 })
-
-// ---------------------------------------------------------------------------------------------
 
 describe('OverlayServer', () => {
   let server: OverlayServer
@@ -212,13 +203,13 @@ describe('OverlayServer', () => {
         () => (c.messages.at(-1)?.payload as MatchState | undefined)?.timeSeconds === 50
       )
       expect(c.messages.length).toBeLessThanOrEqual(3)
-      expect((c.messages[0].payload as MatchState).timeSeconds).toBe(1) // premier : immédiat
+      expect((c.messages[0].payload as MatchState).timeSeconds).toBe(1)
     })
 
     it('un client qui se connecte pendant la limitation reçoit déjà la valeur la plus récente', async () => {
       server.publish('match', match(1))
       server.publish('match', match(2))
-      server.publish('match', match(3)) // en attente dans le throttle
+      server.publish('match', match(3))
       const c = await open(server.port, '?topics=match')
       await waitFor(() => c.messages.length >= 1)
       expect((c.messages[0].payload as MatchState).timeSeconds).toBe(3)
@@ -241,7 +232,6 @@ describe('OverlayServer', () => {
       const url = `ws://127.0.0.1:${server.port}/ws`
       expect(await rejected(url, { Origin: 'https://site-malveillant.example' })).toBe(403)
       expect(await rejected(url, { Origin: 'null' })).toBe(403)
-      // Même hôte mais mauvais port : c'est un autre service local.
       expect(await rejected(url, { Origin: 'http://127.0.0.1:1' })).toBe(403)
     })
 

@@ -96,14 +96,12 @@ function createWindow(
   }
 }
 
-/** `getWorkArea` : zone de l'écran choisi par l'utilisateur pour les overlays. */
 export function createElectronHost(getWorkArea: () => Rect): WindowHost {
   return {
     createOverlayWindow: ({ key, bounds, scale, visible }) =>
       createWindow(key, bounds, scale, visible),
     getWorkArea,
     onWorkAreaChange(listener) {
-      // Trois appels explicites : les signatures d'événements d'Electron diffèrent.
       const handler = (): void => listener()
       screen.on('display-metrics-changed', handler)
       screen.on('display-added', handler)

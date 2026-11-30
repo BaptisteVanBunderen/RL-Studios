@@ -3,7 +3,6 @@ import { useAction, useApp } from '../appContext'
 import { formatStreak } from '../format'
 import { Button, Panel, PanelTitle, Stepper } from './ui'
 
-/** Barre « SESSION » permanente de la bibliothèque : compteurs réglables et remise à zéro. */
 export function SessionBar(): React.JSX.Element {
   const { state, tr } = useApp()
   const run = useAction()
@@ -64,7 +63,6 @@ function Cell({
   )
 }
 
-/** Version en panneau, pour la page d'un module : mêmes compteurs, avec la série réglable. */
 export function SessionPanel(): React.JSX.Element {
   const { state, tr } = useApp()
   const run = useAction()
@@ -125,7 +123,6 @@ const STAT_LABELS: [keyof SessionState['stats'], string, string][] = [
   ['demosTaken', 'Démolitions subies', 'Demolitions taken']
 ]
 
-/** Totaux de statistiques de la session, pour les modules « stats » (lecture seule, en direct). */
 export function StatsPanel(): React.JSX.Element {
   const { state, tr } = useApp()
   const run = useAction()

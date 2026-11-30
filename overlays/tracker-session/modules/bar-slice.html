@@ -24,7 +24,6 @@
         -webkit-font-smoothing: antialiased;
         overflow: hidden;
       }
-      /* La barre remplit la fenêtre : celle-ci fait la taille du manifeste × l'échelle choisie. */
       #bar {
         display: flex;
         align-items: center;
@@ -151,7 +150,6 @@
       </div>
     </div>
 
-    <!-- Le SDK de RL Studio : se connecte tout seul et fournit RLStudio.on(...) -->
     <script src="/sdk/rlstudio.js"></script>
     <script>
       const CIRCUMFERENCE = 2 * Math.PI * 15
@@ -165,7 +163,6 @@
       const $sicon = document.getElementById('streak-icon')
       const $best = document.getElementById('best-val')
 
-      // Valeurs du manifeste, remplacées dès que RL Studio envoie les réglages de l'utilisateur.
       let settings = {
         showWinrate: true,
         showBest: true,
@@ -181,7 +178,6 @@
         el.classList.add('pop')
       }
 
-      // Met à jour un compteur ; l'animation ne joue que si la valeur a vraiment changé.
       function setValue(el, value) {
         const text = String(value)
         if (el.textContent === text) return
@@ -197,7 +193,6 @@
         }
         $ringFill.style.transition = 'stroke-dashoffset 0.4s ease'
         $ringFill.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct / 100)
-        // vert à partir du seuil choisi, orange 15 points en dessous, rouge ensuite
         $ringFill.style.stroke =
           pct >= settings.goodWinrate
             ? '#4cdb8a'
@@ -213,8 +208,6 @@
         setValue($wins, session.wins)
         setValue($losses, session.losses)
         setValue($best, session.bestStreak)
-        // `streak` est signée : positive = victoires d'affilée, négative = défaites d'affilée.
-        // On est toujours dans l'un ou l'autre cas, d'où une seule case.
         const losing = session.streak < 0 && settings.showLossStreak
         const count = losing ? -session.streak : Math.max(session.streak, 0)
         $streak.textContent = count
@@ -236,7 +229,7 @@
         document.getElementById('cell-winrate').hidden = !values.showWinrate
         document.getElementById('cell-best').hidden = !values.showBest
         $bar.style.setProperty('--bg-opacity', values.bgOpacity)
-        render() // le seuil de couleur du winrate a pu changer
+        render()
       })
 
       RLStudio.on('session', function (s) {

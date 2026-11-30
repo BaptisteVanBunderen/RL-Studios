@@ -14,7 +14,6 @@ interface Reply {
   body: Buffer
 }
 
-/** Requête HTTP BRUTE : le chemin part tel quel (fetch normaliserait « .. » avant l'envoi). */
 function raw(port: number, path: string, method = 'GET'): Promise<Reply> {
   return new Promise((resolve, reject) => {
     const req = request({ host: '127.0.0.1', port, path, method }, (res) => {
@@ -74,8 +73,8 @@ describe('serveur HTTP des overlays', () => {
       expect(r.headers['content-type']).toBe('text/html; charset=utf-8')
       const html = r.body.toString('utf8')
       expect(html).toContain('<head><base href="/overlay/demo/modules/">')
-      expect(html).toContain('href="bar.css"') // l'URL relative de l'auteur est intacte
-      expect(html).toContain('Élément accentué ✓') // UTF-8 conservé
+      expect(html).toContain('href="bar.css"')
+      expect(html).toContain('Élément accentué ✓')
     })
 
     it('un module à la racine du pack : base = dossier du pack', async () => {
@@ -159,12 +158,12 @@ describe('serveur HTTP des overlays', () => {
       '/',
       '/autre',
       '/overlay',
-      '/overlay/demo', // pas de module ni de fichier
-      '/overlay/demo/', // idem
-      '/overlay/inconnu/bar', // pack inconnu
-      '/overlay/DEMO/bar', // identifiant invalide
+      '/overlay/demo',
+      '/overlay/demo/',
+      '/overlay/inconnu/bar',
+      '/overlay/DEMO/bar',
       '/overlay/demo/inconnu',
-      '/overlay/demo/modules', // un dossier n'est pas un fichier
+      '/overlay/demo/modules',
       '/overlay/demo/modules/absent.css',
       '/sdk',
       '/sdk/autre.js'
@@ -196,7 +195,7 @@ describe('serveur HTTP des overlays', () => {
       '/overlay/demo/..%2f..%2fsecret.txt',
       '/overlay/demo/modules/..%5C..%5Csecret.txt',
       '/overlay/demo%2F..%2Fsecret.txt',
-      '/overlay/demo/..%252fsecret.txt', // double encodage : reste littéral, donc introuvable
+      '/overlay/demo/..%252fsecret.txt',
       '/overlay/demo//secret.txt',
       '//overlay/demo/style.css',
       '/overlay//demo/style.css',

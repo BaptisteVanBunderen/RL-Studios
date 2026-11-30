@@ -7,15 +7,9 @@ import { loadCapture } from '@core/test-utils/loadCapture'
 import { GameConnection, ReplaySource } from '@game/index'
 import { OverlayServer } from './OverlayServer'
 
-/**
- * Chaîne complète, comme dans l'application :
- *   source de trames → StatsPipeline → OverlayServer → un overlay (client WebSocket)
- * La source est soit un rejeu de capture, soit une vraie connexion WebSocket vers un faux jeu.
- */
-
 const toStatus = {
   connected: 'connected',
-  disconnected: 'game-closed' // la distinction « api-disabled » viendra de la P5
+  disconnected: 'game-closed'
 } as const
 
 async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void> {
@@ -39,14 +33,13 @@ describe('chaîne complète : trames → pipeline → serveur → overlay', () =
     return server
   }
 
-  /** Branche un pipeline sur le serveur, comme le fera le processus principal. */
   function wire(server: OverlayServer): StatsPipeline {
     const pipeline = new StatsPipeline({
       onMatch: (m) => server.publish('match', m),
       onSession: (s) => server.publish('session', s),
       onEvent: (e) => server.publish('event', e)
     })
-    server.publish('session', pipeline.session) // valeur initiale pour les overlays qui arrivent
+    server.publish('session', pipeline.session)
     return pipeline
   }
 
@@ -79,8 +72,6 @@ describe('chaîne complète : trames → pipeline → serveur → overlay', () =
     await waitFor(() => lastSession(messages)?.losses === 4)
     expect(lastSession(messages)).toMatchObject({ wins: 3, losses: 4, streak: 1, bestStreak: 1 })
 
-    // Les compteurs de matchs avancent un par un (la session est aussi mise à jour à chaque tir,
-    // but ou démolition : on ne garde que les changements de victoires + défaites).
     const sessions = messages.filter((m) => m.type === 'session')
     const played = sessions.map(
       (m) => (m.payload as SessionState).wins + (m.payload as SessionState).losses
@@ -89,7 +80,6 @@ describe('chaîne complète : trames → pipeline → serveur → overlay', () =
       0, 1, 2, 3, 4, 5, 6, 7
     ])
 
-    // Les events ponctuels arrivent : fins de match, buts ; mais ni l'état périodique ni l'horloge.
     const eventTypes = new Set(
       messages.filter((m) => m.type === 'event').map((m) => (m.payload as { type: string }).type)
     )
@@ -111,7 +101,6 @@ describe('chaîne complète : trames → pipeline → serveur → overlay', () =
     source.start()
     await new Promise((r) => setTimeout(r, 100))
 
-    // Seule la session initiale (à zéro) a été reçue.
     expect(messages.map((m) => m.type)).toEqual(['session'])
     expect(lastSession(messages)).toMatchObject({ wins: 0, losses: 0 })
   })
@@ -124,16 +113,15 @@ describe('chaîne complète : trames → pipeline → serveur → overlay', () =
       speed: Infinity
     })
     source.onFrame((f) => pipeline.feed(f.raw))
-    source.start() // le match est déjà fini quand l'overlay arrive
+    source.start()
 
     const late = await overlay(server)
     await waitFor(() => late.length >= 2)
     expect(lastSession(late)).toMatchObject({ wins: 1, lastResult: { won: true, playlistId: 2 } })
-    expect(late.map((m) => m.type)).not.toContain('event') // jamais rejoué
+    expect(late.map((m) => m.type)).not.toContain('event')
   })
 
   it('avec une vraie connexion WebSocket vers un faux jeu', async () => {
-    // Faux jeu : il envoie la capture complète dès qu'un client se connecte.
     const frames = loadCapture('2026-10-01_match-complet')
     const http: Server = createServer()
     const gameWss = new WebSocketServer({ server: http })

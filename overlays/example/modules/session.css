@@ -6,7 +6,7 @@
 html,
 body {
   margin: 0;
-  background: transparent; /* indispensable : la fenêtre d'overlay et OBS sont transparents */
+  background: transparent;
   overflow: hidden;
 }
 

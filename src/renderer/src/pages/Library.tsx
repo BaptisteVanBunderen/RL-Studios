@@ -6,7 +6,6 @@ import { PageHeader } from '../components/PageHeader'
 import { SessionBar } from '../components/SessionControls'
 import { Button, Chip, IconButton, Toggle } from '../components/ui'
 
-/** Vignette d'un pack : son image d'aperçu, sinon ses initiales. */
 function PackTile({ pack, baseUrl }: { pack: PackSummary; baseUrl: string }): React.JSX.Element {
   const initials = pack.name
     .split(/\s+/)
@@ -59,7 +58,6 @@ function PackCard({ pack }: { pack: PackSummary }): React.JSX.Element {
             <Chip accent>{tr(`${active} actif${active > 1 ? 's' : ''}`, `${active} active`)}</Chip>
           )}
         </div>
-        {/* Allumé = au moins un module actif ; un clic éteint tout, ou allume tout si rien n'est actif. */}
         <Toggle
           label={tr(
             `Activer tous les modules de ${pack.name}`,

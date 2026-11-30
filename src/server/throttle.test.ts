@@ -26,7 +26,7 @@ describe('createThrottle', () => {
     vi.advanceTimersByTime(99)
     expect(sent).toEqual([1])
     vi.advanceTimersByTime(1)
-    expect(sent).toEqual([1, 3]) // 2 est écrasée, la valeur finale n'est pas perdue
+    expect(sent).toEqual([1, 3])
   })
 
   it('limite le débit : 1000 valeurs en 1 s à 30/s donnent environ 30 envois', () => {

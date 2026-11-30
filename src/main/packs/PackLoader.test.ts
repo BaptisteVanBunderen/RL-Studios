@@ -26,7 +26,6 @@ function manifest(over: Mutable = {}): Mutable {
 describe('PackLoader', () => {
   let root: string
 
-  /** Crée overlays/<id>/ avec son manifeste (objet → JSON, chaîne → tel quel) et des fichiers. */
   async function pack(
     id: string,
     content: Mutable | string | null = manifest(),
@@ -223,7 +222,7 @@ describe('PackLoader', () => {
         await mkdir(join(root, 'lien', 'modules'), { recursive: true })
         await symlink(join(root, 'secret.html'), join(root, 'lien', 'modules', 'bar.html'), 'file')
       } catch {
-        return // droits insuffisants pour créer un lien symbolique : rien à tester ici
+        return
       }
       const { packs, invalid } = await new PackLoader(root).scan()
       expect(packs).toEqual([])
@@ -251,7 +250,7 @@ describe('PackLoader', () => {
       await pack('bon')
       await pack('casse', '{')
       const loader = new PackLoader(root)
-      expect(loader.getPack('bon')).toBeUndefined() // pas encore scanné
+      expect(loader.getPack('bon')).toBeUndefined()
       await loader.scan()
       expect(loader.getPack('bon')?.id).toBe('bon')
       expect(loader.getPack('casse')).toBeUndefined()
@@ -267,9 +266,9 @@ describe('PackLoader', () => {
       await loader.scan()
       expect(loader.result.packs.map((p) => p.id)).toEqual(['a'])
 
-      await pack('c') // ajouté
-      await pack('b') // réparé
-      await rm(join(root, 'a'), { recursive: true }) // supprimé
+      await pack('c')
+      await pack('b')
+      await rm(join(root, 'a'), { recursive: true })
       await loader.scan()
       expect(loader.result.packs.map((p) => p.id)).toEqual(['b', 'c'])
       expect(loader.result.invalid).toEqual([])

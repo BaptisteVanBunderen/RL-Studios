@@ -18,7 +18,6 @@ interface Sdk {
   off: (topic: string, fn: (payload: unknown) => void) => void
 }
 
-/** Exécute le SDK dans un contexte isolé, comme dans une page : `window`, `location`, `WebSocket`. */
 function runSdk(globals: Record<string, unknown>): { sdk: Sdk; window: Record<string, unknown> } {
   const sandbox: Record<string, unknown> = { ...globals }
   sandbox.window = sandbox
@@ -36,10 +35,6 @@ async function waitFor(condition: () => boolean, timeoutMs = 3000): Promise<void
     await sleep(5)
   }
 }
-
-// ---------------------------------------------------------------------------------------------
-// Contre le vrai serveur
-// ---------------------------------------------------------------------------------------------
 
 describe('SDK contre le vrai serveur', () => {
   let base: string
@@ -76,7 +71,6 @@ describe('SDK contre le vrai serveur', () => {
     await rm(base, { recursive: true, force: true })
   })
 
-  /** Charge le SDK comme le ferait la page `/overlay/demo/bar` servie par le serveur. */
   function loadPage(pathname: string): Sdk {
     const { sdk } = runSdk({
       console,
@@ -115,7 +109,7 @@ describe('SDK contre le vrai serveur', () => {
     await waitFor(() => settings.length === 1 && sessions.length === 1)
     expect(settings[0]).toEqual({ color: '#ff0000' })
     expect(sessions[0]).toEqual(session(4))
-    expect(matches).toEqual([]) // `match` n'est pas dans le data de ce module
+    expect(matches).toEqual([])
 
     server.publish('session', session(5))
     await waitFor(() => sessions.length === 2)
@@ -134,7 +128,7 @@ describe('SDK contre le vrai serveur', () => {
   })
 
   it('un abonné tardif reçoit la dernière valeur connue, pas les events', async () => {
-    const sdk = loadPage('/overlay/demo/nohead') // data: match, event
+    const sdk = loadPage('/overlay/demo/nohead')
     const first: unknown[] = []
     sdk.on('match', (v) => first.push(v))
     await waitFor(() => first.length === 1)
@@ -145,8 +139,8 @@ describe('SDK contre le vrai serveur', () => {
     const lateEvent: unknown[] = []
     sdk.on('match', (v) => lateMatch.push(v))
     sdk.on('event', (v) => lateEvent.push(v))
-    expect(lateMatch).toEqual([null]) // tout de suite, sans attendre le réseau
-    expect(lateEvent).toEqual([]) // un event ne se rejoue pas
+    expect(lateMatch).toEqual([null])
+    expect(lateEvent).toEqual([])
   })
 
   it('se désabonner coupe l’abonné', async () => {
@@ -164,7 +158,6 @@ describe('SDK contre le vrai serveur', () => {
     const port = server.port
     const { sdk } = runSdk({
       console,
-      // délais raccourcis pour le test
       setTimeout: (fn: () => void) => setTimeout(fn, 30),
       JSON,
       encodeURIComponent,
@@ -190,10 +183,6 @@ describe('SDK contre le vrai serveur', () => {
     await waitFor(() => got.some((s) => s.wins === 7))
   })
 })
-
-// ---------------------------------------------------------------------------------------------
-// Cas limites, avec un faux WebSocket et des timers contrôlés
-// ---------------------------------------------------------------------------------------------
 
 describe('SDK : cas limites', () => {
   class FakeSocket {
@@ -340,15 +329,14 @@ describe('SDK : cas limites', () => {
       const fn = (v: unknown): void => void got.push(v)
       sdk.on('match', fn)
       sdk.off('match', fn)
-      sdk.off('match', fn) // sans effet
-      sdk.off('inconnu', fn) // sans effet
+      sdk.off('match', fn)
+      sdk.off('inconnu', fn)
       FakeSocket.instances[0].onmessage?.(msg('match', 1))
       expect(got).toEqual([])
     })
 
     it('on() refuse des arguments invalides', () => {
       const sdk = load({})
-      // (message plutôt que `instanceof` : l'erreur vient d'un autre contexte `vm`)
       expect(() => sdk.on('session', undefined as never)).toThrow('topic (texte) et fonction')
       expect(() => sdk.on(42 as never, () => {})).toThrow('topic (texte) et fonction')
     })
@@ -388,7 +376,7 @@ describe('SDK : cas limites', () => {
       for (let i = 0; i < 7; i++) {
         FakeSocket.instances.at(-1)?.onclose?.()
         delays.push(timers.at(-1)!.delay)
-        timers.at(-1)!.fn() // le timer expire : nouvelle tentative
+        timers.at(-1)!.fn()
       }
       expect(delays).toEqual([500, 1000, 2000, 4000, 5000, 5000, 5000])
       expect(FakeSocket.instances).toHaveLength(8)
@@ -400,7 +388,7 @@ describe('SDK : cas limites', () => {
       timers.at(-1)!.fn()
       FakeSocket.instances.at(-1)?.onclose?.()
       timers.at(-1)!.fn()
-      FakeSocket.instances.at(-1)?.onopen?.() // connecté
+      FakeSocket.instances.at(-1)?.onopen?.()
       FakeSocket.instances.at(-1)?.onclose?.()
       expect(timers.at(-1)!.delay).toBe(500)
     })

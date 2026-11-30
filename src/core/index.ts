@@ -1,22 +1,22 @@
-export { parseCaptureText } from './frames'
-export type { RawFrame } from './frames'
-export { normalize } from './normalize'
-export { createCrossbarDedupe } from './dedupe'
-export type * from './events'
-export type * from './match'
-export { MatchTracker } from './MatchTracker'
-export type { TrackerOptions, TrackerUpdate } from './MatchTracker'
-export { SessionStore, EXCLUDED_PLAYLIST_IDS, emptySession } from './session'
-export type { SessionState, SessionStats, LastResult } from './session'
-export { StatsPipeline } from './pipeline'
-export type { PipelineHandlers } from './pipeline'
+export { parseCaptureText } from './stats/frames'
+export type { RawFrame } from './stats/frames'
+export { normalize } from './stats/normalize'
+export { createCrossbarDedupe } from './stats/dedupe'
+export type * from './stats/events'
+export type * from './stats/match'
+export { MatchTracker } from './stats/MatchTracker'
+export type { TrackerOptions, TrackerUpdate } from './stats/MatchTracker'
+export { SessionStore, EXCLUDED_PLAYLIST_IDS, emptySession } from './stats/session'
+export type { SessionState, SessionStats, LastResult } from './stats/session'
+export { StatsPipeline } from './stats/pipeline'
+export type { PipelineHandlers } from './stats/pipeline'
 export {
   PROTOCOL_VERSION,
   TOPIC_NAMES,
   STATE_TOPICS,
   isOverlayEvent,
   isTopicName
-} from './protocol'
+} from './overlay/protocol'
 export type {
   ConnectionStatus,
   OverlayEvent,
@@ -24,7 +24,7 @@ export type {
   PublishableTopic,
   TopicName,
   TopicPayloads
-} from './protocol'
+} from './overlay/protocol'
 export { Emitter } from './emitter'
 export {
   ANCHORS,
@@ -36,7 +36,7 @@ export {
   parseManifest,
   positionSchema,
   settingDefaults
-} from './manifest'
+} from './packs/manifest'
 export type {
   Anchor,
   Manifest,
@@ -46,9 +46,9 @@ export type {
   ModuleManifest,
   Position,
   SettingDefinition
-} from './manifest'
-export { isModuleKey, moduleKey, parseModuleKey } from './packs'
-export type { InvalidPack, LoadedPack, PackScan } from './packs'
+} from './packs/manifest'
+export { isModuleKey, moduleKey, parseModuleKey } from './packs/packs'
+export type { InvalidPack, LoadedPack, PackScan } from './packs/packs'
 export {
   DEFAULT_GAME_PORT,
   DEFAULT_OVERLAY_PORT,
@@ -57,7 +57,7 @@ export {
   MIN_SCALE,
   defaultConfig,
   parseConfig
-} from './config'
+} from './app/config'
 export {
   DEFAULT_PACKET_SEND_RATE,
   MAX_PACKET_SEND_RATE,
@@ -67,7 +67,7 @@ export {
   isValidPacketSendRate,
   launcherFromPath,
   parseStatsApiIni
-} from './gameSetup'
+} from './stats/gameSetup'
 export type {
   GameInstall,
   GameLauncher,
@@ -75,21 +75,21 @@ export type {
   StatsApiChange,
   StatsApiIni,
   StatsApiSettings
-} from './gameSetup'
-export { buildCommandMessage } from './commands'
-export type { GameCommand } from './commands'
-export { resolveSettings, validateSettingValue } from './settings'
-export type { SettingCheck, SettingValue } from './settings'
+} from './stats/gameSetup'
+export { buildCommandMessage } from './stats/commands'
+export type { GameCommand } from './stats/commands'
+export { resolveSettings, validateSettingValue } from './packs/settings'
+export type { SettingCheck, SettingValue } from './packs/settings'
 export { parseInlines, parseMarkdown } from './markdown'
 export type { Block, Inline } from './markdown'
 export { DEFAULT_LANGUAGE, LANGUAGES, detectLanguage, isLanguage, pick } from './language'
 export type { Language } from './language'
-export { SNAP_DISTANCE, moveRect, scaleFromDrag } from './editing'
-export { acceleratorFromKey, isValidAccelerator } from './accelerator'
-export type { KeyInput } from './accelerator'
-export { diffKeys, offsetFromPosition, placeInArea, scaledSize } from './placement'
-export type { Rect, Size } from './placement'
-export type { AppConfig, ModuleConfig } from './config'
+export { SNAP_DISTANCE, moveRect, scaleFromDrag } from './overlay/editing'
+export { acceleratorFromKey, isValidAccelerator } from './app/accelerator'
+export type { KeyInput } from './app/accelerator'
+export { diffKeys, offsetFromPosition, placeInArea, scaledSize } from './overlay/placement'
+export type { Rect, Size } from './overlay/placement'
+export type { AppConfig, ModuleConfig } from './app/config'
 export {
   IPC_EVENTS,
   IPC_INVOKE,
@@ -106,7 +106,7 @@ export {
   setModuleSettingArgs,
   setPackEnabledArgs,
   toPacksSnapshot
-} from './ipc'
+} from './app/ipc'
 export type {
   AppState,
   DisplayInfo,
@@ -122,4 +122,4 @@ export type {
   RlStudioApi,
   SessionAdjustment,
   Unsubscribe
-} from './ipc'
+} from './app/ipc'

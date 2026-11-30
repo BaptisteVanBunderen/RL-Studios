@@ -19,7 +19,6 @@ let overlayWindows: OverlayWindowManager | null = null
 let editWindow: BrowserWindow | null = null
 let quitting = false
 
-/** Écrans branchés, l'écran principal en premier : zone utilisable (pixels logiques) et taille réelle. */
 function allDisplays(): DisplayInfo[] {
   const primary = screen.getPrimaryDisplay()
   const others = screen.getAllDisplays().filter((d) => d.id !== primary.id)
@@ -94,10 +93,6 @@ function stopEdit(): void {
   if (editWindow && !editWindow.isDestroyed()) editWindow.close()
 }
 
-/**
- * Raccourci global d'affichage des overlays. Le système peut le refuser (déjà pris par une autre
- * application) : l'état est renvoyé au client, qui l'affiche.
- */
 function bindShortcut(created: Services): void {
   let registered: string | null | undefined
   const apply = (): void => {
@@ -172,7 +167,6 @@ async function start(): Promise<void> {
     stopEdit
   })
 
-  // Une fenêtre d'overlay par module activé, mise à jour à chaque changement des packs.
   const windows = new OverlayWindowManager(
     createElectronHost(() => created.getState().display.workArea),
     () => created.overlayBaseUrl()

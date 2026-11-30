@@ -1,19 +1,3 @@
-// test-commands.mjs — Vérifie comment envoyer des commandes au jeu (point ouvert P5).
-//
-// Questions testées :
-//   - Les commandes passent-elles par le WebSocket (49124), par le TCP (49123), ou les deux ?
-//   - "Data" doit-il être un objet JSON, ou une string JSON (comme dans les events du jeu) ?
-//
-// Méthode : le jeu ne répond rien aux commandes. On envoie donc SetMatchPaused, et on regarde
-// si le jeu émet l'event MatchPaused en retour → vérification automatique.
-// Ensuite on teste SetHUDVisibility, et là c'est toi qui confirmes à l'écran.
-//
-// À LANCER EN FREEPLAY (ou en partie privée). Le script refuse de tourner en match en ligne.
-//
-// Usage :
-//   npm i ws
-//   node test-commands.mjs
-//   node test-commands.mjs --force    (désactive la vérification du mode de jeu)
 
 import net from 'net'
 import readline from 'readline/promises'
@@ -23,15 +7,14 @@ const HOST = '127.0.0.1'
 const WS_PORT = 49124
 const TCP_PORT = 49123
 const FORCE = process.argv.includes('--force')
-const SAFE_PLAYLISTS = [6, 9] // partie privée, freeplay
+const SAFE_PLAYLISTS = [6, 9]
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
 async function ask(q) {
-  try { return await rl.question(q) } catch { return '' } // entrée fermée → réponse vide
+  try { return await rl.question(q) } catch { return '' }
 }
 
-// ── Écoute des events (toujours via WebSocket) ────────────────────────
 let lastPlaylist = null
 const waiters = []
 function waitForEvent(name, timeoutMs) {
@@ -71,11 +54,10 @@ function openTcp() {
     const sock = net.createConnection(TCP_PORT, HOST)
     sock.on('connect', () => resolve(sock))
     sock.on('error', () => resolve(null))
-    sock.on('data', () => {}) // on lit et on jette : les events arrivent déjà par le WebSocket
+    sock.on('data', () => {})
   })
 }
 
-// ── Envoi d'une commande selon une variante ───────────────────────────
 function encode(command, data, format) {
   return JSON.stringify({ Command: command, Data: format === 'string' ? JSON.stringify(data) : data })
 }
@@ -86,7 +68,6 @@ function send(transport, conns, command, data, format) {
   else conns.tcp.write(payload)
 }
 
-// ── Tests ─────────────────────────────────────────────────────────────
 async function main() {
   console.log('Test des commandes Stats API — à lancer en freeplay\n')
 
@@ -99,7 +80,6 @@ async function main() {
   console.log(`WebSocket ${WS_PORT} : connecté`)
   console.log(`TCP ${TCP_PORT}       : ${tcp ? 'connecté' : 'injoignable (Port=0 dans l’ini ?)'}`)
 
-  // Vérification du mode de jeu
   const deadline = Date.now() + 5000
   while (lastPlaylist === null && Date.now() < deadline) await sleep(100)
   if (lastPlaylist === null) {
@@ -121,7 +101,6 @@ async function main() {
     ...(tcp ? [{ transport: 'tcp', format: 'object' }, { transport: 'tcp', format: 'string' }] : []),
   ]
 
-  // 1. SetMatchPaused : vérifié automatiquement par l'event MatchPaused
   console.log('\n── SetMatchPaused (vérification automatique) ──')
   const results = []
   for (const v of variants) {
@@ -140,10 +119,8 @@ async function main() {
     await sleep(1000)
   }
 
-  // Filet de sécurité : on s'assure que le jeu n'est pas resté en pause
   for (const v of variants) send(v.transport, conns, 'SetMatchPaused', { bPaused: false }, v.format)
 
-  // 2. SetHUDVisibility : pas d'event, c'est toi qui confirmes
   console.log('\n── SetHUDVisibility (confirmation à l’écran) ──')
   const toTry = results.some((r) => r.ok) ? results.filter((r) => r.ok) : variants
   const hud = []
@@ -155,10 +132,8 @@ async function main() {
     hud.push({ ...v, ok: a.startsWith('o') })
     await sleep(500)
   }
-  // Filet de sécurité : on réaffiche le HUD par toutes les variantes
   for (const v of variants) send(v.transport, conns, 'SetHUDVisibility', { bVisible: true }, v.format)
 
-  // 3. Bilan
   console.log('\n── Bilan ──')
   const fmt = (r) => `${r.transport.toUpperCase()} + Data en ${r.format}`
   const pauseOk = results.filter((r) => r.ok).map(fmt)

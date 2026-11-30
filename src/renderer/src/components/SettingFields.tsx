@@ -4,19 +4,12 @@ import { useApp } from '../appContext'
 import { MinusIcon, PlusIcon } from './icons'
 import { Toggle } from './ui'
 
-/** Couleurs proposées quand le manifeste n'en déclare pas. La valeur reste libre. */
 const DEFAULT_PALETTE = ['#3B9CE0', '#E96F22', '#A78BFA', '#F1F4F9']
 
-/** Délai avant d'enregistrer une valeur qu'on est en train de faire glisser ou de taper. */
 const COMMIT_DELAY_MS = 150
 
 type OnCommit = (value: SettingValue) => void
 
-/**
- * Valeur locale pour les champs « continus » (curseur, texte, nombre) : l'interface suit la main
- * sans attendre le processus principal, et l'enregistrement part peu après le dernier geste.
- * La valeur du processus principal reprend la main dès qu'elle change.
- */
 function useDraft<T extends SettingValue>(
   value: T,
   commit: (value: T) => void
@@ -25,8 +18,6 @@ function useDraft<T extends SettingValue>(
   const [seen, setSeen] = useState(value)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // La valeur du processus principal reprend la main dès qu'elle change (ajustement pendant le
-  // rendu, le motif que React recommande plutôt qu'un effet).
   if (value !== seen) {
     setSeen(value)
     setDraft(value)
@@ -95,7 +86,6 @@ function ColorField({
             style={{ background: color }}
           />
         ))}
-        {/* valeur libre : le sélecteur natif ne gère que #rrggbb, ce qui suffit aux couleurs unies */}
         <label
           className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-dashed border-line-hover text-xs text-sub hover:text-text"
           title={tr('Autre couleur', 'Other color')}
@@ -124,7 +114,7 @@ function RangeField({
   onCommit: OnCommit
 }): React.JSX.Element {
   const [draft, setDraft] = useDraft(value, onCommit)
-  const percent = def.unit === '%' && def.max <= 1 // 0–1 affiché en pourcentage
+  const percent = def.unit === '%' && def.max <= 1
   const shown = percent ? Math.round(draft * 100) : Math.round(draft * 100) / 100
 
   return (
@@ -243,7 +233,6 @@ function EnumField({
   value: string
   onCommit: OnCommit
 }): React.JSX.Element {
-  // 2 à 4 choix : boutons exclusifs côte à côte ; au-delà, une liste déroulante.
   if (def.options.length > 4) {
     return (
       <div>
@@ -294,7 +283,6 @@ function EnumField({
   )
 }
 
-/** Le widget qui correspond au type déclaré dans le manifeste. */
 export function SettingField({
   def,
   value,

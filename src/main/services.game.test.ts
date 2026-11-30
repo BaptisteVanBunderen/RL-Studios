@@ -22,7 +22,6 @@ async function waitFor(condition: () => boolean, timeoutMs = 4000): Promise<void
 
 const INI = '[TAGame.MatchStatsExporter_TA]\nPacketSendRate=0\nPort=49123\nWebPort=49124\n'
 
-/** Faux hôte : le « jeu » est un simple booléen, les appels sont journalisés. */
 function fakeHost(installs: GameInstall[]): GameHost & { running: boolean; log: string[] } {
   const host = {
     running: false,
@@ -95,7 +94,6 @@ describe('Services : jeu (installation, ini, relance, commandes)', () => {
     expect(info.install?.dir).toBe(gameDir)
     expect(info.install?.launcher).toBe('steam')
 
-    // le choix est enregistré, et « null » revient à la détection automatique
     const saved = JSON.parse(await readFile(services.config.path, 'utf8')) as { gameDir: string }
     expect(saved.gameDir).toBe(gameDir)
     expect((await services.setGameDir(null)).install).toBeNull()
@@ -117,7 +115,7 @@ describe('Services : jeu (installation, ini, relance, commandes)', () => {
 
   it('statut : jeu fermé → jeu lancé sans API → connecté', async () => {
     const host = fakeHost([install()])
-    const services = await create(host, 1) // port fermé : l'API ne répond pas
+    const services = await create(host, 1)
     const seen: ConnectionStatus[] = []
     services.onConnection((s) => seen.push(s))
     expect(services.getState().connection).toBe('game-closed')

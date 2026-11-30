@@ -35,12 +35,12 @@ describe('ReplaySource : respect du temps (horloge simulée)', () => {
     const { got, ended } = collect(source)
 
     source.start()
-    expect(got).toEqual(['a']) // t = 0 : tout de suite
+    expect(got).toEqual(['a'])
 
     vi.advanceTimersByTime(99)
     expect(got).toEqual(['a'])
     vi.advanceTimersByTime(1)
-    expect(got).toEqual(['a', 'b', 'c']) // deux trames au même t partent ensemble
+    expect(got).toEqual(['a', 'b', 'c'])
 
     vi.advanceTimersByTime(899)
     expect(got).toHaveLength(3)
@@ -95,14 +95,14 @@ describe('ReplaySource : respect du temps (horloge simulée)', () => {
     const source = new ReplaySource(frames)
     const { got } = collect(source)
     source.start()
-    source.start() // rejeu en cours : sans effet (pas de trame 'a' en double)
+    source.start()
     expect(got).toEqual(['a'])
 
     vi.advanceTimersByTime(1000)
     expect(got).toHaveLength(4)
     expect(source.isRunning).toBe(false)
 
-    source.start() // rejeu terminé : on repart du début
+    source.start()
     expect(got).toHaveLength(5)
     expect(got[4]).toBe('a')
   })
@@ -147,7 +147,6 @@ describe('ReplaySource.fromFile', () => {
 
   const text = '{"t":0,"raw":"x"}\n{"t":10,"raw":"y"}\n'
 
-  /** Charge un fichier, le rejoue sans attente et renvoie les trames reçues. */
   async function play(path: string): Promise<string[]> {
     const source = await ReplaySource.fromFile(path, { speed: Infinity })
     const { got } = collect(source)

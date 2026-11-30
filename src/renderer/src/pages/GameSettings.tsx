@@ -37,7 +37,6 @@ const STATUS: Record<ConnectionStatus, StatusText> = {
 const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' }
 
 const DEFAULT_RATE = 30
-/** Délai entre deux rafraîchissements de la page (processus, paquets par seconde…). */
 const REFRESH_MS = 2500
 
 function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
@@ -49,7 +48,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }):
   )
 }
 
-/** Langue de l'interface : la liste est dans la langue de chacune, pour qu'on la retrouve toujours. */
 function LanguagePanel(): React.JSX.Element {
   const { state, tr } = useApp()
   const run = useAction()
@@ -91,14 +89,12 @@ export function GameSettings(): React.JSX.Element {
       .catch(() => undefined)
   }, [])
 
-  // Le statut de connexion et le processus du jeu changent hors de la page : on relit régulièrement.
   useEffect(() => {
     refresh()
     const timer = setInterval(refresh, REFRESH_MS)
     return () => clearInterval(timer)
   }, [refresh, state.connection])
 
-  /** Lance une action du main qui renvoie l'état du jeu à jour ; les erreurs sont montrées. */
   const act = (action: Promise<GameSetupInfo | null | void>, after?: () => void): void => {
     setBusy(true)
     action

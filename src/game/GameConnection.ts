@@ -79,7 +79,6 @@ export class GameConnection implements FrameSource {
     this.setStatus('disconnected')
   }
 
-  /** Envoie une commande au jeu ; `false` si la connexion n'est pas ouverte. */
   send(command: GameCommand): boolean {
     const socket = this.socket
     if (!socket || socket.readyState !== WebSocket.OPEN) return false

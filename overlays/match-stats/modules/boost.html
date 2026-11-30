@@ -95,7 +95,6 @@
 
       function render() {
         byId('speed-block').hidden = !settings.showSpeed
-        // le boost et la vitesse ne sont envoyés que pour le joueur local et ses coéquipiers
         var me = Stats.localPlayer(match)
         var boost = me && me.boost !== null ? Math.max(0, Math.min(100, me.boost)) : null
         byId('boost').textContent = boost === null ? '–' : Math.round(boost)

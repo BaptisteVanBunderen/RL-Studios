@@ -20,54 +20,29 @@ import { createThrottle, type Throttle } from './throttle'
 
 export { DEFAULT_OVERLAY_PORT }
 
-/** Le serveur n'écoute JAMAIS ailleurs que sur la boucle locale : non configurable. */
 export const OVERLAY_HOST = '127.0.0.1'
 
-/** Le topic `match` est limité à 30 messages/s (l'API peut en envoyer jusqu'à 120/s). */
 const MATCH_INTERVAL_MS = 1000 / 30
 
-/** Au-delà, un client est trop lent : on lui saute des `match` plutôt que de gonfler la mémoire. */
 const MAX_BUFFERED_BYTES = 1024 * 1024
 
-/** Ce que le serveur doit savoir des packs : de quoi servir leurs fichiers et leurs réglages. */
 export interface PackSource {
   getPack(id: string): LoadedPack | undefined
-  /** Valeurs des réglages d'un module (défauts du manifeste + valeurs de l'utilisateur). */
   getSettings(packId: string, moduleId: string): Record<string, unknown>
 }
 
 export interface OverlayServerOptions {
-  /** Port d'écoute. `0` = port libre choisi par l'OS (tests). Défaut : 49200. */
   port?: number
-  /** Intervalle minimal entre deux messages `match`, en ms. Défaut : 1000 / 30. */
   matchIntervalMs?: number
-  /** Packs servis à `/overlay/…`. Sans eux, le serveur ne sert que le WebSocket et le SDK. */
   packs?: PackSource
-  /** Code du SDK servi à `/sdk/rlstudio.js`. */
   sdkSource?: string
 }
 
 interface Subscription {
   topics: ReadonlySet<TopicName>
-  /** `<pack>/<module>` si le client s'est identifié (`?module=`), pour ses réglages. */
   moduleKey: string | null
 }
 
-/**
- * Serveur local des overlays : HTTP + WebSocket sur la même adresse (127.0.0.1 uniquement).
- *
- * HTTP : `/sdk/rlstudio.js`, `/overlay/<pack>/<module>` (page d'un module) et
- * `/overlay/<pack>/<fichier>` (voir routes.ts).
- *
- * WebSocket : `ws://127.0.0.1:<port>/ws?module=<pack>/<module>`. Les topics reçus sont ceux
- * du champ `data` du manifeste ; `?topics=a,b` les impose (outils de développement). Sans l'un ni
- * l'autre : tous les topics. `settings` est toujours envoyé, propre au module.
- *
- * À la connexion, le serveur envoie les réglages du module puis la dernière valeur connue de
- * chaque topic d'état demandé (`session`, `match`, `connection`). Le topic `event` est un flux
- * ponctuel : jamais rejoué (un overlay qui se connecte ne doit pas revoir un but vieux de dix
- * minutes).
- */
 export class OverlayServer {
   private readonly requestedPort: number
   private readonly matchInterval: number
@@ -77,7 +52,6 @@ export class OverlayServer {
   private http: Server | null = null
   private readonly wss = new WebSocketServer({ noServer: true, maxPayload: 1024 })
   private readonly subscriptions = new Map<WebSocket, Subscription>()
-  /** Dernière valeur de chaque topic d'état, mise à jour à la publication sans attendre le throttle. */
   private readonly latest = new Map<TopicName, unknown>()
   private matchThrottle: Throttle<unknown> | null = null
 
@@ -88,7 +62,6 @@ export class OverlayServer {
     this.sdkSource = options.sdkSource ?? ''
   }
 
-  /** Port réellement utilisé (utile avec `port: 0`). */
   get port(): number {
     if (!this.http) throw new Error("Le serveur d'overlays n'est pas démarré")
     return (this.http.address() as AddressInfo).port
@@ -145,22 +118,15 @@ export class OverlayServer {
 
     for (const client of this.subscriptions.keys()) {
       client.close(1001, 'Arrêt de RL Studio')
-      // Si le client ne répond pas à la fermeture, on coupe sec (sans retenir le processus).
       setTimeout(() => client.terminate(), 500).unref()
     }
     this.subscriptions.clear()
 
-    // `close()` attendrait la fin des connexions HTTP en keep-alive (plusieurs secondes) : on les
-    // coupe. Les WebSocket, sortis du suivi HTTP après la mise à niveau, sont fermés plus haut.
     const closed = new Promise<void>((resolve) => http.close(() => resolve()))
     http.closeAllConnections()
     await closed
   }
 
-  /**
-   * Publie une valeur sur un topic. Les topics d'état sont mémorisés pour les futures connexions.
-   * `match` est limité en débit (la dernière valeur n'est jamais perdue).
-   */
   publish<T extends PublishableTopic>(topic: T, payload: TopicPayloads[T]): void {
     if ((STATE_TOPICS as readonly TopicName[]).includes(topic)) this.latest.set(topic, payload)
 
@@ -168,7 +134,6 @@ export class OverlayServer {
     else this.broadcast(topic, payload)
   }
 
-  /** Envoie de nouveaux réglages aux overlays ouverts de ce module, sans rechargement. */
   publishSettings(moduleKey: string, values: Record<string, unknown>): void {
     const message = encode('settings', values)
     for (const [client, subscription] of this.subscriptions) {
@@ -177,15 +142,11 @@ export class OverlayServer {
   }
 
   private handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void {
-    // Une coupure brutale du client pendant la poignée de main ne doit pas faire planter l'appli.
     socket.on('error', () => {})
     const url = new URL(req.url ?? '/', `http://${OVERLAY_HOST}`)
 
     if (url.pathname !== '/ws') return rejectUpgrade(socket, 404, 'Not Found')
 
-    // Un site web quelconque peut ouvrir un WebSocket vers 127.0.0.1 depuis le navigateur de
-    // l'utilisateur : on n'accepte que les pages servies par ce serveur (ou aucun Origin :
-    // clients non navigateur).
     if (!this.isAllowedOrigin(req.headers.origin)) return rejectUpgrade(socket, 403, 'Forbidden')
 
     let moduleKey: string | null = null
@@ -217,7 +178,6 @@ export class OverlayServer {
 
   private onConnection(client: WebSocket, subscription: Subscription): void {
     this.subscriptions.set(client, subscription)
-    // Les overlays n'envoient rien en v1 (le reset de session passe par le client) : on ignore.
     client.on('message', () => {})
     client.on('error', () => {})
     client.on('close', () => this.subscriptions.delete(client))
@@ -227,7 +187,6 @@ export class OverlayServer {
       send(client, encode('settings', this.packs.getSettings(parsed.packId, parsed.moduleId)))
     }
 
-    // Dernière valeur connue de chaque topic d'état demandé, dans un ordre stable.
     for (const topic of STATE_TOPICS) {
       if (subscription.topics.has(topic) && this.latest.has(topic)) {
         send(client, encode(topic, this.latest.get(topic)))
@@ -255,10 +214,6 @@ function send(client: WebSocket, message: string): void {
   if (client.readyState === client.OPEN) client.send(message)
 }
 
-/**
- * `topics` explicite > topics du module (champ `data`) > tous. `settings` est toujours inclus.
- * Un nom inconnu → `null` (refus, pour révéler les fautes de frappe).
- */
 function parseTopics(
   param: string | null,
   moduleTopics?: readonly TopicName[]

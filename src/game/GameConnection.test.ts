@@ -4,8 +4,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import WebSocket, { WebSocketServer } from 'ws'
 import { GameConnection, type LinkStatus } from './GameConnection'
 
-// Faux jeu : un vrai serveur WebSocket local, sur un port libre choisi par l'OS.
-
 interface FakeGame {
   port: number
   wss: WebSocketServer
@@ -100,7 +98,6 @@ describe('GameConnection', () => {
   })
 
   it('jeu absent : retente sans planter, puis se connecte dès que le jeu apparaît', async () => {
-    // On réserve un port libre, on le libère : personne n'écoute dessus.
     const probe = await startFakeGame()
     const port = probe.port
     await probe.close()
@@ -110,11 +107,11 @@ describe('GameConnection', () => {
     conn.onStatus((s) => statuses.push(s))
     conn.start()
 
-    await new Promise((r) => setTimeout(r, 150)) // plusieurs tentatives échouées
+    await new Promise((r) => setTimeout(r, 150))
     expect(conn.status).toBe('disconnected')
-    expect(statuses).toEqual([]) // jamais connecté : pas de changement d'état
+    expect(statuses).toEqual([])
 
-    const game = await fakeGame(port) // le jeu se lance
+    const game = await fakeGame(port)
     await waitFor(() => conn.status === 'connected')
     expect(statuses).toEqual(['connected'])
     expect(game.clients()).toBe(1)
@@ -132,10 +129,10 @@ describe('GameConnection', () => {
     conn.start()
     await waitFor(() => conn.status === 'connected')
 
-    await game.close() // le jeu se ferme
+    await game.close()
     await waitFor(() => conn.status === 'disconnected')
 
-    const game2 = await fakeGame(port) // le jeu est relancé
+    const game2 = await fakeGame(port)
     await waitFor(() => conn.status === 'connected')
     game2.broadcast('après-relance')
     await waitFor(() => raws.includes('après-relance'))
@@ -154,7 +151,7 @@ describe('GameConnection', () => {
     expect(conn.isRunning).toBe(false)
     await waitFor(() => game.clients() === 0)
 
-    await new Promise((r) => setTimeout(r, 150)) // plusieurs délais de reprise
+    await new Promise((r) => setTimeout(r, 150))
     expect(game.clients()).toBe(0)
   })
 
