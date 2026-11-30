@@ -27,7 +27,7 @@ export class GameService {
   status: ConnectionStatus = 'game-closed'
   private linkConnected = false
   private processRunning = false
-  private restarting = false
+  private busy = false
   private frameTimes: number[] = []
   private timer: ReturnType<typeof setInterval> | null = null
   private readonly changes = new Emitter<ConnectionStatus>()
@@ -118,36 +118,54 @@ export class GameService {
   }
 
   async restart(): Promise<void> {
-    const { tr } = this.ctx
-    if (this.restarting)
-      throw new Error(tr('Une relance est déjà en cours', 'A restart is already in progress'))
-    const install = await this.requireInstall()
-    if (!install.launcher) {
-      throw new Error(
-        tr(
-          'Boutique du jeu inconnue (ni Steam ni Epic) : lance Rocket League toi-même.',
-          'Unknown game store (neither Steam nor Epic): launch Rocket League yourself.'
-        )
-      )
-    }
-    this.restarting = true
-    try {
-      try {
-        await this.host.closeGame()
-      } catch (error) {
-        if (!(error instanceof GameCloseTimeoutError)) throw error
+    await this.exclusive(async () => {
+      const { launcher } = await this.requireInstall()
+      if (!launcher) {
         throw new Error(
-          tr(
-            'Le jeu ne se ferme pas : ferme-le toi-même puis réessaie.',
-            'The game does not close: close it yourself and try again.'
+          this.ctx.tr(
+            'Boutique du jeu inconnue (ni Steam ni Epic) : lance Rocket League toi-même.',
+            'Unknown game store (neither Steam nor Epic): launch Rocket League yourself.'
           )
         )
       }
-      await this.refreshProcess()
-      await this.host.launch(install.launcher)
+      await this.closeProcess()
+      await this.host.launch(launcher)
+    })
+  }
+
+  close(): Promise<void> {
+    return this.exclusive(() => this.closeProcess())
+  }
+
+  private async exclusive(action: () => Promise<void>): Promise<void> {
+    if (this.busy)
+      throw new Error(
+        this.ctx.tr(
+          'Une fermeture ou une relance est déjà en cours',
+          'A close or restart is already in progress'
+        )
+      )
+    this.busy = true
+    try {
+      await action()
     } finally {
-      this.restarting = false
+      this.busy = false
     }
+  }
+
+  private async closeProcess(): Promise<void> {
+    try {
+      await this.host.closeGame()
+    } catch (error) {
+      if (!(error instanceof GameCloseTimeoutError)) throw error
+      throw new Error(
+        this.ctx.tr(
+          'Le jeu ne se ferme pas : ferme-le toi-même puis réessaie.',
+          'The game does not close: close it yourself and try again.'
+        )
+      )
+    }
+    await this.refreshProcess()
   }
 
   setHud(visible: boolean): void {

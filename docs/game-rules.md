@@ -34,10 +34,10 @@ Jamais le score seul.
 
 ## Installation et ini du jeu
 
-- `GameHost` isole le système : détection des installations, processus, fermeture (`taskkill` sans `/F`, 15 s max), lancement par URL de boutique. Les tests injectent un faux hôte.
+- `GameHost` isole le système : détection des installations, processus, fermeture (`taskkill` sans `/F`, 3 min max), lancement par URL de boutique. Les tests injectent un faux hôte.
 - Installation : Steam (registre + `libraryfolders.vdf`), Epic (`LauncherInstalled.dat`), dossiers usuels. Valide si elle contient `TAGame\Config`. Choix manuel enregistré (`gameDir`).
 - Ini : `TAStatsAPI.ini` sinon `DefaultStatsAPI.ini`. Les modifications (`PacketSendRate`) gardent commentaires et fins de ligne. L'original est copié une seule fois en `.rlstudio.bak`, restaurable depuis le client. Écriture refusée (Program Files) : message demandant les droits administrateur. Toute modification exige de relancer le jeu.
-- Relance : ferme le jeu s'il tourne, puis le relance par sa boutique.
+- Relance : ferme le jeu s'il tourne, attend que le processus ait disparu puis 5 s de plus (la boutique le croit encore lancé), et le relance par sa boutique. « Fermer le jeu » fait la même fermeture sans relancer ; une seule fermeture ou relance à la fois.
 
 ## Commandes vers le jeu
 

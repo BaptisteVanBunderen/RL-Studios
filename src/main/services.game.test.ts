@@ -133,6 +133,15 @@ describe('Services : jeu (installation, ini, relance, commandes)', () => {
     expect(host.log).toEqual(['close', 'launch steam'])
   })
 
+  it('fermeture : ferme le jeu sans le relancer', async () => {
+    const host = fakeHost([install()])
+    host.running = true
+    const services = await create(host)
+    await services.closeGame()
+    expect(host.log).toEqual(['close'])
+    expect(services.getState().connection).toBe('game-closed')
+  })
+
   it('relance : refuse sans installation, ou sans boutique connue', async () => {
     const none = await create(fakeHost([]))
     await expect(none.restartGame()).rejects.toThrow(/introuvable/)

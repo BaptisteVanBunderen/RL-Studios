@@ -31,6 +31,7 @@ const api: RlStudioApi = {
   configureStatsApi: (rate) => ipcRenderer.invoke(IPC_INVOKE.configureStatsApi, rate),
   restoreStatsApi: () => ipcRenderer.invoke(IPC_INVOKE.restoreStatsApi),
   restartGame: () => ipcRenderer.invoke(IPC_INVOKE.restartGame),
+  closeGame: () => ipcRenderer.invoke(IPC_INVOKE.closeGame),
   setGameHud: (visible) => ipcRenderer.invoke(IPC_INVOKE.setGameHud, visible),
   setDisplay: (displayId) => ipcRenderer.invoke(IPC_INVOKE.setDisplay, displayId),
   setOverlaysVisible: (visible) => ipcRenderer.invoke(IPC_INVOKE.setOverlaysVisible, visible),

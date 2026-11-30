@@ -248,6 +248,10 @@ export class Services {
     return this.game.restart()
   }
 
+  closeGame(): Promise<void> {
+    return this.game.close()
+  }
+
   setGameHud(visible: boolean): void {
     this.game.setHud(visible)
   }

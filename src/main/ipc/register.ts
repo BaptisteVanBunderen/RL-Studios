@@ -119,6 +119,7 @@ export function registerIpc(services: Services, host: IpcHost): () => void {
   )
   handle(IPC_INVOKE.restoreStatsApi, () => services.restoreStatsApi())
   handle(IPC_INVOKE.restartGame, () => services.restartGame())
+  handle(IPC_INVOKE.closeGame, () => services.closeGame())
   handle(IPC_INVOKE.setGameHud, (...args) =>
     services.setGameHud(parse(setGameHudArgs, args, IPC_INVOKE.setGameHud)[0])
   )

@@ -141,6 +141,7 @@ export interface InvokeMap {
   [IPC_INVOKE.configureStatsApi]: { args: [packetSendRate: number]; result: GameSetupInfo }
   [IPC_INVOKE.restoreStatsApi]: { args: []; result: GameSetupInfo }
   [IPC_INVOKE.restartGame]: { args: []; result: void }
+  [IPC_INVOKE.closeGame]: { args: []; result: void }
   [IPC_INVOKE.setGameHud]: { args: [visible: boolean]; result: void }
   [IPC_INVOKE.setDisplay]: { args: [displayId: number | null]; result: DisplayState }
   [IPC_INVOKE.setOverlaysVisible]: { args: [visible: boolean]; result: OverlaySettings }
@@ -193,6 +194,7 @@ export interface RlStudioApi {
   configureStatsApi(packetSendRate: number): Promise<GameSetupInfo>
   restoreStatsApi(): Promise<GameSetupInfo>
   restartGame(): Promise<void>
+  closeGame(): Promise<void>
   setGameHud(visible: boolean): Promise<void>
   setDisplay(displayId: number | null): Promise<DisplayState>
   setOverlaysVisible(visible: boolean): Promise<OverlaySettings>

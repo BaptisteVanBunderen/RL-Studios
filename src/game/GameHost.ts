@@ -50,12 +50,14 @@ export interface WindowsGameHostOptions {
   env?: NodeJS.ProcessEnv
   exec?: Run
   closeTimeoutMs?: number
+  relaunchDelayMs?: number
 }
 
 export function createGameHost(options: WindowsGameHostOptions): GameHost {
   const exec = options.exec ?? run
   const env = options.env ?? process.env
-  const closeTimeout = options.closeTimeoutMs ?? 15_000
+  const closeTimeout = options.closeTimeoutMs ?? 180_000
+  const relaunchDelay = options.relaunchDelayMs ?? 5000
   const windows = process.platform === 'win32'
 
   const isRunning = async (): Promise<boolean> => {
@@ -111,7 +113,7 @@ export function createGameHost(options: WindowsGameHostOptions): GameHost {
       const deadline = Date.now() + closeTimeout
       while (Date.now() < deadline) {
         await sleep(500)
-        if (!(await isRunning())) return
+        if (!(await isRunning())) return sleep(relaunchDelay)
       }
       throw new GameCloseTimeoutError()
     },

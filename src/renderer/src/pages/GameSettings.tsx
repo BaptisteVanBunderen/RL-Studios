@@ -137,6 +137,20 @@ export function GameSettings(): React.JSX.Element {
       )
   }
 
+  const close = (): void => {
+    const ok = window.confirm(
+      tr(
+        'Rocket League va être fermé. Si tu es en match, il sera quitté. Continuer ?',
+        'Rocket League will be closed. If you are in a match, you will leave it. Continue?'
+      )
+    )
+    if (ok)
+      act(
+        window.rlstudio.closeGame().then(() => null),
+        refresh
+      )
+  }
+
   return (
     <div className="flex h-full flex-col">
       <PageHeader
@@ -158,6 +172,11 @@ export function GameSettings(): React.JSX.Element {
             <p className="text-xl font-semibold">{tr(...status.title)}</p>
             <p className="font-mono text-sm opacity-80">{hint}</p>
           </div>
+          {running && (
+            <Button onClick={close} disabled={busy}>
+              {tr('Fermer le jeu', 'Close the game')}
+            </Button>
+          )}
           <Button
             onClick={restart}
             disabled={busy || !setup?.install}

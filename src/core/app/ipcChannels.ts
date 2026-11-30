@@ -15,6 +15,7 @@ export const IPC_INVOKE = {
   configureStatsApi: 'game:configure-api',
   restoreStatsApi: 'game:restore-api',
   restartGame: 'game:restart',
+  closeGame: 'game:close',
   setGameHud: 'game:set-hud',
   setDisplay: 'overlays:set-display',
   setOverlaysVisible: 'overlays:set-visible',
