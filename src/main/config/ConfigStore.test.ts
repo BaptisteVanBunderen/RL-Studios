@@ -166,11 +166,10 @@ describe('ConfigStore', () => {
 
     it('une écriture impossible ne plante pas et ne bloque pas les suivantes', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
-      // Le « fichier » est un dossier : l'écriture échoue.
       await mkdir(file)
       const store = new ConfigStore(file)
       await expect(store.update((c) => void (c.overlayPort = 50007))).resolves.toBeUndefined()
-      expect(store.config.overlayPort).toBe(50007) // la mémoire est à jour malgré l'échec
+      expect(store.config.overlayPort).toBe(50007)
 
       await rm(file, { recursive: true })
       await store.update((c) => void (c.overlayPort = 50008))
@@ -201,7 +200,7 @@ describe('ConfigStore', () => {
 
     it('flush attend les écritures en cours', async () => {
       const store = new ConfigStore(file)
-      void store.update((c) => void (c.overlayPort = 50012)) // volontairement non attendu
+      void store.update((c) => void (c.overlayPort = 50012))
       await store.flush()
       expect((await read()).overlayPort).toBe(50012)
     })

@@ -22,7 +22,6 @@ const LOOK: Record<ConnectionStatus, { fr: string; en: string; pill: string; dot
   }
 }
 
-/** Pastille d'état de la connexion au jeu ; mène à la page des réglages du jeu. */
 export function ConnectionPill(): React.JSX.Element {
   const { state, go, tr } = useApp()
   const look = LOOK[state.connection]

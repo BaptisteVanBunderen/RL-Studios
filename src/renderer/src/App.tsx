@@ -10,7 +10,6 @@ import { PackPage } from './pages/PackPage'
 import { useAppState } from './useAppState'
 
 function errorMessage(error: unknown): string {
-  // Electron préfixe les erreurs du processus principal : « Error invoking remote method '…': Error: … ».
   const text = error instanceof Error ? error.message : String(error)
   return text.replace(/^Error invoking remote method '[^']*': (Error: )?/, '')
 }
@@ -42,7 +41,6 @@ function App(): React.JSX.Element {
 
   if (error) return <p className="p-8 text-danger">{error}</p>
   if (!state) {
-    // la langue choisie n'est pas encore connue : celle du système
     const loading = pick(detectLanguage(navigator.language), 'Chargement…', 'Loading…')
     return <p className="p-8 text-sub">{loading}</p>
   }

@@ -26,7 +26,7 @@ describe('Services : valeurs des réglages d’un module', () => {
   beforeEach(async () => {
     base = await mkdtemp(join(tmpdir(), 'rl-studio-settings-'))
     configFile = join(base, 'userData', 'config.json')
-    await createDemoPack(base) // module demo/bar : réglage « color » (défaut #ff0000)
+    await createDemoPack(base)
   })
   afterEach(async () => {
     for (const ws of sockets.splice(0)) ws.terminate()
@@ -40,7 +40,7 @@ describe('Services : valeurs des réglages d’un module', () => {
       overlaysDir: join(base, 'overlays'),
       sdkSource: '',
       overlayPort: 0,
-      gameWebPort: 1 // jamais ouvert : ne touche pas au vrai jeu
+      gameWebPort: 1
     })
     started.push(services)
     await services.start()
@@ -153,7 +153,6 @@ describe('Services : valeurs des réglages d’un module', () => {
     await first.setModuleSetting('demo/bar', 'color', '#00ff00')
     await first.stop()
 
-    // La config est éditée à la main avec une valeur que le manifeste n'accepte pas.
     const saved = JSON.parse(await readFile(configFile, 'utf8'))
     saved.modules['demo/bar'].settings.color = 'pas une couleur'
     const { writeFile } = await import('node:fs/promises')

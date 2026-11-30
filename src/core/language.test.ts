@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { parseConfig } from './config'
+import { parseConfig } from './app/config'
 import { detectLanguage, isLanguage, pick } from './language'
-import { validateSettingValue } from './settings'
-import { SessionStore } from './session'
+import { validateSettingValue } from './packs/settings'
+import { SessionStore } from './stats/session'
 
 describe('langue', () => {
   it('détecte le français d’après la locale du système, sinon l’anglais', () => {

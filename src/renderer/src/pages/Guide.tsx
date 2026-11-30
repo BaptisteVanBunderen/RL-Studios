@@ -1,7 +1,6 @@
 import { useApp } from '../appContext'
 import { Markdown } from '../components/Markdown'
 import { PageHeader } from '../components/PageHeader'
-// Le guide est le fichier de docs/ lui-même : une seule source par langue, embarquée au build.
 import guideEn from '../../../../docs/overlay-guide.md?raw'
 import guideFr from '../../../../docs/overlay-guide.fr.md?raw'
 

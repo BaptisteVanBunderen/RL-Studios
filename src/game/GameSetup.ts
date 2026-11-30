@@ -11,7 +11,6 @@ import {
   type StatsApiIni
 } from '@core/index'
 
-/** Dossier d'installation Steam du jeu : `<bibliothèque>\steamapps\common\rocketleague`. */
 const STEAM_FOLDER = join('steamapps', 'common', 'rocketleague')
 const CONFIG_DIR = join('TAGame', 'Config')
 const INI_NAMES = ['TAStatsAPI.ini', 'DefaultStatsAPI.ini']
@@ -26,7 +25,6 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
-/** Un dossier est une installation de Rocket League s'il contient `TAGame\Config`. */
 export async function isGameDir(dir: string): Promise<boolean> {
   try {
     return (await stat(join(dir, CONFIG_DIR))).isDirectory()
@@ -39,7 +37,6 @@ export async function toInstall(dir: string): Promise<GameInstall | null> {
   return (await isGameDir(dir)) ? { dir, launcher: launcherFromPath(dir) } : null
 }
 
-/** Chemins `"path"  "D:\\Steam"` du fichier `libraryfolders.vdf` de Steam. */
 export function parseSteamLibraries(vdf: string): string[] {
   const paths: string[] = []
   for (const match of vdf.matchAll(/"path"\s+"([^"]+)"/gi)) {
@@ -48,7 +45,6 @@ export function parseSteamLibraries(vdf: string): string[] {
   return paths
 }
 
-/** Installations Epic : `LauncherInstalled.dat` liste les jeux (Rocket League = « Sugar »). */
 export function parseEpicManifest(json: string): string[] {
   try {
     const data: unknown = JSON.parse(json)
@@ -69,15 +65,11 @@ export function parseEpicManifest(json: string): string[] {
 }
 
 export interface DetectSources {
-  /** Dossiers racine de Steam (registre, chemin par défaut). */
   steamRoots: string[]
-  /** Chemin de `LauncherInstalled.dat`. */
   epicManifest: string
-  /** Emplacements usuels essayés en dernier recours. */
   fallbackDirs: string[]
 }
 
-/** Cherche l'installation du jeu (Steam et Epic) ; ne renvoie que des dossiers valides, sans doublon. */
 export async function detectInstalls(sources: DetectSources): Promise<GameInstall[]> {
   const candidates: string[] = []
 
@@ -86,17 +78,13 @@ export async function detectInstalls(sources: DetectSources): Promise<GameInstal
     try {
       const vdf = await readFile(join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8')
       for (const library of parseSteamLibraries(vdf)) candidates.push(join(library, STEAM_FOLDER))
-    } catch {
-      /* Steam absent ou fichier illisible : on passe à la suite */
-    }
+    } catch {}
   }
 
   try {
     const dat = await readFile(sources.epicManifest, 'utf8')
     candidates.push(...parseEpicManifest(dat))
-  } catch {
-    /* Epic absent */
-  }
+  } catch {}
 
   candidates.push(...sources.fallbackDirs)
 
@@ -112,9 +100,6 @@ export async function detectInstalls(sources: DetectSources): Promise<GameInstal
   return found
 }
 
-// --- fichier ini de la Stats API ----------------------------------------------------------------
-
-/** `TAStatsAPI.ini` s'il existe, sinon `DefaultStatsAPI.ini` (docs/stats-api.md). */
 export async function locateIni(gameDir: string): Promise<string | null> {
   for (const name of INI_NAMES) {
     const path = join(gameDir, CONFIG_DIR, name)
@@ -136,10 +121,6 @@ export async function readStatsApiIni(gameDir: string): Promise<StatsApiIni> {
   }
 }
 
-/**
- * Modifie l'ini après avoir sauvegardé l'original UNE fois (`<fichier>.rlstudio.bak`) : les
- * modifications suivantes ne l'écrasent pas, pour qu'il reste le fichier d'avant RL Studio.
- */
 export async function writeStatsApiIni(
   gameDir: string,
   change: StatsApiChange,

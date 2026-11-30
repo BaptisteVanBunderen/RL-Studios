@@ -26,13 +26,16 @@ describe('createGameHost', () => {
     const h = createGameHost({
       openExternal: async () => {},
       closeTimeoutMs: 2000,
+      relaunchDelayMs: 300,
       exec: async (file, args) => {
         calls.push([file, ...args].join(' '))
         if (file === 'taskkill') alive = false
         return file === 'tasklist' && alive ? '"RocketLeague.exe","1234"' : ''
       }
     })
+    const start = Date.now()
     await h.closeGame()
+    expect(Date.now() - start).toBeGreaterThanOrEqual(750)
     expect(calls).toContain('taskkill /IM RocketLeague.exe')
     expect(calls.filter((c) => c.startsWith('taskkill')).some((c) => c.includes('/F'))).toBe(false)
   })

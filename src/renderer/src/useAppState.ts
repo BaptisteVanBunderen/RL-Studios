@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react'
 import { detectLanguage, pick, type AppState } from '@core/index'
 
-/**
- * État de l'application côté client : un instantané au chargement, puis les notifications du
- * processus principal. `null` tant que le premier instantané n'est pas arrivé.
- */
 export function useAppState(): { state: AppState | null; error: string | null } {
   const [state, setState] = useState<AppState | null>(null)
-  // Valeur initiale calculée à la création : l'absence du preload n'est pas un changement d'état.
   const [error, setError] = useState<string | null>(() =>
     window.rlstudio
       ? null

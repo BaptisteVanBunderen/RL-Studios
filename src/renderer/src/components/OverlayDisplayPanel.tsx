@@ -4,7 +4,6 @@ import { useAction, useApp } from '../appContext'
 import { MoveIcon } from './icons'
 import { Button, Panel, PanelTitle, Toggle } from './ui'
 
-/** Où et quand s'affichent les overlays : écran, interrupteur, raccourci, placement à la souris. */
 export function OverlayDisplayPanel(): React.JSX.Element {
   const { state, tr } = useApp()
   const run = useAction()
@@ -24,7 +23,7 @@ export function OverlayDisplayPanel(): React.JSX.Element {
       return
     }
     const accelerator = acceleratorFromKey(event.nativeEvent)
-    if (!accelerator) return // modificateur seul, ou touche inutilisable : on attend la suite
+    if (!accelerator) return
     setCapturing(false)
     run(window.rlstudio.setShortcut(accelerator))
   }

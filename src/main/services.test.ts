@@ -29,7 +29,6 @@ async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<void
   }
 }
 
-/** Faux jeu : un serveur WebSocket qui envoie une capture dès qu'un client se connecte. */
 async function fakeGame(
   frames: { raw: string }[]
 ): Promise<{ port: number; close: () => Promise<void> }> {
@@ -49,7 +48,6 @@ async function fakeGame(
   }
 }
 
-/** Port libre : on le réserve puis on le libère, personne n'écoute dessus. */
 async function freePort(): Promise<number> {
   const probe = await fakeGame([])
   await probe.close()
@@ -67,7 +65,6 @@ describe('Services', () => {
     configFile = join(base, 'userData', 'config.json')
     await createDemoPack(base)
     overlaysDir = join(base, 'overlays')
-    // Le dossier « leurre » de la fixture (sans manifeste) apparaîtrait comme un pack invalide.
     await rm(join(overlaysDir, 'demo-evil'), { recursive: true })
   })
   afterEach(async () => {
@@ -75,7 +72,6 @@ describe('Services', () => {
     await rm(base, { recursive: true, force: true })
   })
 
-  /** Crée des services (ports libres, jeu absent par défaut) et les arrête en fin de test. */
   async function create(options: { gamePort?: number; start?: boolean } = {}): Promise<Services> {
     const services = new Services({
       configFile,
@@ -202,14 +198,13 @@ describe('Services', () => {
       services.onSession((s) => sessions.push(s))
 
       await services.start()
-      const messages = await overlay(services, '?module=demo/bar') // data : session
+      const messages = await overlay(services, '?module=demo/bar')
 
       await waitFor(() => services.getState().session.wins === 1)
       await waitFor(() => lastSession(messages)?.wins === 1)
 
       expect(statuses).toEqual(['connected'])
       expect(services.getState().connection).toBe('connected')
-      // la session évolue aussi à chaque tir, but… : on regarde la dernière valeur
       expect(sessions.at(-1)).toMatchObject({ wins: 1, losses: 0, streak: 1 })
     })
 
@@ -246,7 +241,6 @@ describe('Services', () => {
       await waitFor(() => services.getState().connection === 'game-closed')
 
       game = await (async () => {
-        // on relance un faux jeu sur le même port
         const http = createServer()
         const wss = new WebSocketServer({ server: http })
         await new Promise<void>((resolve) => http.listen(port, '127.0.0.1', resolve))
@@ -361,7 +355,6 @@ describe('Services', () => {
       expect(snapshot.packs.map((p) => p.id)).toEqual(['demo', 'nouveau'])
       expect(announced).toHaveLength(1)
 
-      // le serveur sert tout de suite le nouveau pack
       const res = await fetch(`${services.overlayBaseUrl()}/overlay/nouveau/m`)
       expect(res.status).toBe(200)
     })

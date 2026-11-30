@@ -3,7 +3,6 @@ import { ChevronLeftIcon } from './icons'
 import { useApp } from '../appContext'
 import { IconButton } from './ui'
 
-/** En-tête commun : bouton retour facultatif, titre, sous-titre, actions à droite. */
 export function PageHeader({
   title,
   subtitle,

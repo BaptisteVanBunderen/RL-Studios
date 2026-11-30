@@ -19,10 +19,8 @@ import {
 } from '@core/index'
 import type { Services } from '../services'
 
-/** Ce que le branchement IPC demande à l'application Electron (fenêtres, mode édition). */
 export interface IpcHost {
   mainWindow(): BrowserWindow | null
-  /** Fenêtres autorisées à appeler le main : le client et la couche de placement. */
   clientWindows(): BrowserWindow[]
   startEdit(): void
   stopEdit(): void
@@ -30,15 +28,8 @@ export interface IpcHost {
 
 type Result<K extends keyof InvokeMap> = InvokeMap[K]['result']
 
-/**
- * Branche le client (React) sur les services : requêtes `invoke` du client vers le main, et
- * notifications du main vers le client. Les types viennent de `src/core/ipc.ts`.
- * Renvoie une fonction qui retire tout (arrêt de l'application).
- */
 export function registerIpc(services: Services, host: IpcHost): () => void {
   const getWindow = host.mainWindow
-  // Seules les fenêtres du client (principale et couche de placement) peuvent appeler : les
-  // fenêtres d'overlay n'ont ni preload ni accès IPC.
   const assertFromClient = (event: IpcMainInvokeEvent): void => {
     if (!host.clientWindows().some((w) => !w.isDestroyed() && event.sender === w.webContents)) {
       throw new Error('Appel IPC refusé : expéditeur inconnu')
@@ -87,7 +78,6 @@ export function registerIpc(services: Services, host: IpcHost): () => void {
     return services.setModuleSetting(parsed.data[0], parsed.data[1], parsed.data[2])
   })
   handle(IPC_INVOKE.openOverlaysFolder, async () => {
-    // `openPath` renvoie un message d'erreur, ou une chaîne vide si tout va bien.
     const error = await shell.openPath(services.userOverlaysDir)
     if (error) {
       throw new Error(
@@ -129,6 +119,7 @@ export function registerIpc(services: Services, host: IpcHost): () => void {
   )
   handle(IPC_INVOKE.restoreStatsApi, () => services.restoreStatsApi())
   handle(IPC_INVOKE.restartGame, () => services.restartGame())
+  handle(IPC_INVOKE.closeGame, () => services.closeGame())
   handle(IPC_INVOKE.setGameHud, (...args) =>
     services.setGameHud(parse(setGameHudArgs, args, IPC_INVOKE.setGameHud)[0])
   )
@@ -145,7 +136,7 @@ export function registerIpc(services: Services, host: IpcHost): () => void {
     services.setShortcut(parse(setShortcutArgs, args, IPC_INVOKE.setShortcut)[0])
   )
   handle(IPC_INVOKE.startEditMode, () => {
-    services.setOverlaysVisible(true) // on place des overlays qu'on voit
+    services.setOverlaysVisible(true)
     host.startEdit()
   })
   handle(IPC_INVOKE.stopEditMode, () => host.stopEdit())

@@ -4,11 +4,6 @@ import { is } from '@electron-toolkit/utils'
 import type { Rect } from '@core/index'
 import { loadClientPage } from './clientPage'
 
-/**
- * Couche de placement à la souris : une fenêtre transparente qui couvre la zone de travail de
- * l'écran des overlays. Elle affiche notre propre page (le client, route `#edit`) avec le même
- * preload : les overlays, eux, restent transparents à la souris et sans accès au système.
- */
 export function createEditWindow(area: Rect, icon: string): BrowserWindow {
   const window = new BrowserWindow({
     ...area,

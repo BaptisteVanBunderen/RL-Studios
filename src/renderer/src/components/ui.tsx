@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { useApp } from '../appContext'
 import { MinusIcon, PlusIcon } from './icons'
 
-/** Interrupteur : orange allumé (pastille sombre à droite), gris éteint. */
 export function Toggle({
   checked,
   onChange,
@@ -22,7 +21,7 @@ export function Toggle({
       aria-label={label}
       disabled={disabled}
       onClick={(e) => {
-        e.stopPropagation() // un interrupteur posé dans une carte cliquable ne doit pas l'ouvrir
+        e.stopPropagation()
         onChange(!checked)
       }}
       className={`relative h-[26px] w-[46px] shrink-0 cursor-pointer rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
@@ -38,7 +37,6 @@ export function Toggle({
   )
 }
 
-/** Petite étiquette (« 2 modules », « 240 × 185 »). */
 export function Chip({
   children,
   accent = false
@@ -122,7 +120,6 @@ export function Button({
   )
 }
 
-/** Bouton carré portant une icône (retour, actualiser…). */
 export function IconButton({
   children,
   onClick,
@@ -145,7 +142,6 @@ export function IconButton({
   )
 }
 
-/** Compteur « − valeur + ». */
 export function Stepper({
   value,
   onChange,

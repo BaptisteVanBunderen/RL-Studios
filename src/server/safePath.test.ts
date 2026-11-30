@@ -14,7 +14,6 @@ describe('resolveInside', () => {
     await mkdir(join(root, 'modules'), { recursive: true })
     await writeFile(join(root, 'modules', 'bar.html'), '<html></html>')
     await writeFile(join(root, 'style.css'), 'a{}')
-    // Un voisin dont le nom commence comme le dossier du pack, avec un fichier « secret ».
     await mkdir(join(base, 'pack-evil'), { recursive: true })
     await writeFile(join(base, 'pack-evil', 'secret.txt'), 'secret')
     await writeFile(join(base, 'secret.txt'), 'secret')
@@ -39,7 +38,7 @@ describe('resolveInside', () => {
 
   it('distingue fichier et dossier', async () => {
     expect((await resolveInside(root, 'modules'))?.isFile).toBe(false)
-    expect((await resolveInside(root, ''))?.isFile).toBe(false) // la racine elle-même
+    expect((await resolveInside(root, ''))?.isFile).toBe(false)
   })
 
   it('renvoie null pour un fichier absent', async () => {
@@ -66,7 +65,6 @@ describe('resolveInside', () => {
   })
 
   it('un chemin absolu est traité comme relatif au pack, jamais comme absolu', async () => {
-    // « / » initial ignoré : on cherche root/<...>, pas la racine du disque
     expect(await resolveInside(root, join(base, 'secret.txt'))).toBeNull()
   })
 
@@ -74,7 +72,7 @@ describe('resolveInside', () => {
     try {
       await symlink(join(base, 'secret.txt'), join(root, 'lien.txt'), 'file')
     } catch {
-      return // droits insuffisants (Windows sans mode développeur) : on ne peut pas tester
+      return
     }
     expect(await resolveInside(root, 'lien.txt')).toBeNull()
   })

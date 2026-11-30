@@ -99,7 +99,7 @@
         byId('goal').hidden = !settings.showLastGoal || lastGoal === null
         if (lastGoal) {
           byId('goal-speed').textContent = Math.round(lastGoal.speed)
-          byId('goal-name').textContent = lastGoal.name // textContent : le nom vient du jeu
+          byId('goal-name').textContent = lastGoal.name
         }
       }
 
@@ -112,7 +112,6 @@
       })
 
       RLStudio.on('match', function (m) {
-        // un nouveau match efface le dernier but de l'ancien
         var next = m ? m.matchGuid : null
         if (next !== guid && next !== '') {
           if (guid !== null && next !== null) lastGoal = null
@@ -122,7 +121,6 @@
         render()
       })
 
-      // Les buts arrivent par le flux d'events ; ils ne sont jamais rejoués à la connexion.
       RLStudio.on('event', function (e) {
         if (e.type !== 'goal') return
         lastGoal = { speed: e.goalSpeed, name: e.scorer.name }

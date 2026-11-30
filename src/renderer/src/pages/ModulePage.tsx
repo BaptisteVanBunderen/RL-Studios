@@ -16,7 +16,6 @@ import { SettingField } from '../components/SettingFields'
 import { SessionPanel, StatsPanel } from '../components/SessionControls'
 import { Button, Panel, PanelTitle, Toggle } from '../components/ui'
 
-/** Champ numérique (X, Y) : on tape librement, la valeur part à la sortie du champ ou sur Entrée. */
 function CoordinateInput({
   label,
   value,
@@ -36,7 +35,7 @@ function CoordinateInput({
   const commit = (): void => {
     const n = Number(text)
     if (text.trim() !== '' && Number.isFinite(n) && Math.round(n) !== value) onCommit(Math.round(n))
-    else setText(String(value)) // saisie invalide ou inchangée : on revient à la valeur réelle
+    else setText(String(value))
   }
 
   return (
@@ -59,7 +58,6 @@ function PositionPanel({ module }: { module: ModuleSummary }): React.JSX.Element
   const run = useAction()
   const { display } = state
 
-  // Le curseur d'échelle suit la main ; l'enregistrement part peu après le dernier geste.
   const [scaleDraft, setScaleDraft] = useState(module.scale)
   const [seenScale, setSeenScale] = useState(module.scale)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -82,8 +80,6 @@ function PositionPanel({ module }: { module: ModuleSummary }): React.JSX.Element
     )
   }
 
-  // X et Y affichés = position réelle de la fenêtre à l'écran. En interne on garde ancre + décalage
-  // (indépendant de la résolution) : modifier X ou Y recalcule le décalage depuis la même ancre.
   const size = scaledSize(module.size, scaleDraft)
   const rect = placeInArea(module.position, scaledSize(module.size, module.scale), display.workArea)
 

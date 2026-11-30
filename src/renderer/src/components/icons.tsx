@@ -113,7 +113,6 @@ export const WarningIcon = (p: IconProps): React.JSX.Element => (
   </Svg>
 )
 
-/** Logo de l'application (resources/RL-Studio_logo.png, copié dans assets/). */
 export function LogoMark({ size = 44 }: { size?: number }): React.JSX.Element {
   return <img src={logo} width={size} height={size} alt="RL Studio" draggable={false} />
 }

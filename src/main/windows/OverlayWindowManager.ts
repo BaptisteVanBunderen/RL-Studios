@@ -83,7 +83,6 @@ export class OverlayWindowManager {
     if (this.last) this.sync(this.last)
   }
 
-  /** Masque ou réaffiche toutes les overlays (raccourci global), sans les fermer. */
   setVisible(visible: boolean): void {
     this.visible = visible
     for (const entry of this.open.values()) entry.window.setVisible(visible)

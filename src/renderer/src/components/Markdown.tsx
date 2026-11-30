@@ -107,7 +107,6 @@ function BlockView({ block }: { block: Block }): React.JSX.Element {
   }
 }
 
-/** Affiche un texte Markdown (le sous-ensemble de `@core/markdown`) avec le style du client. */
 export function Markdown({ source }: { source: string }): React.JSX.Element {
   const blocks = useMemo(() => parseMarkdown(source), [source])
   return (

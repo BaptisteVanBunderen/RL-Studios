@@ -1,13 +1,3 @@
-/**
- * Markdown minimal, juste ce qu'il faut pour afficher le guide de création d'overlay dans le
- * client (`docs/overlay-guide.md`) sans ajouter de dépendance. Pur : texte en entrée, blocs en
- * sortie ; le client les dessine avec des éléments React (jamais de HTML brut injecté).
- *
- * Pris en charge : titres `#` à `###`, paragraphes, listes `-` et `1.`, blocs de code ``` avec
- * langage, tableaux `| a | b |`, citations `>`, `code` et **gras** dans le texte.
- * Un test lit le vrai guide pour vérifier qu'il n'utilise rien d'autre.
- */
-
 export type Inline =
   { type: 'text'; text: string } | { type: 'code'; text: string } | { type: 'bold'; text: string }
 
@@ -21,7 +11,6 @@ export type Block =
 
 const INLINE = /(`[^`]+`|\*\*[^*]+\*\*)/
 
-/** Découpe une ligne de texte en morceaux de texte, de `code` et de **gras**. */
 export function parseInlines(text: string): Inline[] {
   const out: Inline[] = []
   for (const part of text.split(INLINE)) {
@@ -78,7 +67,7 @@ export function parseMarkdown(source: string): Block[] {
       const body: string[] = []
       i++
       while (i < lines.length && !FENCE.test(lines[i])) body.push(lines[i++])
-      i++ // la clôture
+      i++
       blocks.push({ type: 'code', lang: fence[1], text: body.join('\n') })
       continue
     }
@@ -130,8 +119,6 @@ export function parseMarkdown(source: string): Block[] {
       continue
     }
 
-    // Paragraphe : les lignes qui se suivent forment un seul bloc de texte. La première est
-    // toujours prise (même si elle ressemble à un début de bloc incomplet) : la boucle avance.
     const text: string[] = [line.trim()]
     i++
     while (i < lines.length && lines[i].trim() !== '' && !startsBlock(lines[i])) {

@@ -68,7 +68,7 @@ describe('Services : écran, interrupteur et raccourci des overlays', () => {
     const state = await services.setDisplay(20)
     expect(state.display).toEqual(second)
     expect(seen).toHaveLength(1)
-    expect(packsEvents).toBe(1) // les fenêtres d'overlay se resynchronisent d'après la nouvelle zone
+    expect(packsEvents).toBe(1)
 
     const saved = JSON.parse(await readFile(services.config.path, 'utf8')) as { displayId: number }
     expect(saved.displayId).toBe(20)
@@ -100,7 +100,7 @@ describe('Services : écran, interrupteur et raccourci des overlays', () => {
     expect(services.setOverlaysVisible(true).visible).toBe(true)
 
     services.reportShortcutActive(true)
-    services.reportShortcutActive(true) // inchangé : pas de nouvelle notification
+    services.reportShortcutActive(true)
     expect(seen.map((o) => [o.visible, o.shortcutActive])).toEqual([
       [false, false],
       [true, false],
@@ -117,6 +117,6 @@ describe('Services : écran, interrupteur et raccourci des overlays', () => {
     const saved = JSON.parse(await readFile(services.config.path, 'utf8')) as {
       shortcut: string | null
     }
-    expect(saved.shortcut).toBeNull() // « aucun » est un choix, pas un oubli : pas de retour au défaut
+    expect(saved.shortcut).toBeNull()
   })
 })

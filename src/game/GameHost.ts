@@ -3,19 +3,13 @@ import { join } from 'node:path'
 import type { GameInstall, GameLauncher } from '@core/index'
 import { detectInstalls } from './GameSetup'
 
-/**
- * Tout ce qui touche au système autour du jeu (processus, boutiques, lancement). Derrière une
- * interface pour que `Services` reste testable sans lancer ni fermer le vrai jeu.
- */
 export interface GameHost {
   detectInstalls(): Promise<GameInstall[]>
   isRunning(): Promise<boolean>
-  /** Demande la fermeture du jeu et attend qu'il soit parti ; lève une erreur au-delà du délai. */
   closeGame(): Promise<void>
   launch(launcher: GameLauncher): Promise<void>
 }
 
-/** Hôte inactif : jeu jamais lancé, aucune installation. Valeur par défaut (tests). */
 export const nullGameHost: GameHost = {
   detectInstalls: async () => [],
   isRunning: async () => false,
@@ -25,7 +19,6 @@ export const nullGameHost: GameHost = {
   }
 }
 
-/** Le jeu n'a pas quitté dans le délai : l'appelant (qui connaît la langue) formule le message. */
 export class GameCloseTimeoutError extends Error {
   constructor() {
     super('game close timeout')
@@ -38,7 +31,6 @@ const STEAM_APP_ID = 252950
 
 export const LAUNCH_URLS: Record<GameLauncher, string> = {
   steam: `steam://rungameid/${STEAM_APP_ID}`,
-  // « Sugar » est le nom de code de Rocket League dans Epic Games
   epic: 'com.epicgames.launcher://apps/Sugar?action=launch&silent=true'
 }
 
@@ -54,17 +46,18 @@ const run: Run = (file, args) =>
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 export interface WindowsGameHostOptions {
-  /** Ouvre une URL avec l'application associée (`shell.openExternal` d'Electron). */
   openExternal: (url: string) => Promise<void>
   env?: NodeJS.ProcessEnv
   exec?: Run
   closeTimeoutMs?: number
+  relaunchDelayMs?: number
 }
 
 export function createGameHost(options: WindowsGameHostOptions): GameHost {
   const exec = options.exec ?? run
   const env = options.env ?? process.env
-  const closeTimeout = options.closeTimeoutMs ?? 15_000
+  const closeTimeout = options.closeTimeoutMs ?? 180_000
+  const relaunchDelay = options.relaunchDelayMs ?? 5000
   const windows = process.platform === 'win32'
 
   const isRunning = async (): Promise<boolean> => {
@@ -90,9 +83,7 @@ export function createGameHost(options: WindowsGameHostOptions): GameHost {
         const out = await exec('reg', ['query', 'HKCU\\Software\\Valve\\Steam', '/v', 'SteamPath'])
         const match = /SteamPath\s+REG_SZ\s+(.+)/i.exec(out)
         if (match) roots.push(match[1].trim().replace(/\//g, '\\'))
-      } catch {
-        /* Steam non installé */
-      }
+      } catch {}
     }
     const x86 = env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)'
     roots.push(join(x86, 'Steam'))
@@ -118,12 +109,11 @@ export function createGameHost(options: WindowsGameHostOptions): GameHost {
 
     async closeGame() {
       if (!(await isRunning())) return
-      // Sans /F : demande de fermeture normale, comme le bouton de la fenêtre.
       await exec('taskkill', ['/IM', GAME_PROCESS]).catch(() => undefined)
       const deadline = Date.now() + closeTimeout
       while (Date.now() < deadline) {
         await sleep(500)
-        if (!(await isRunning())) return
+        if (!(await isRunning())) return sleep(relaunchDelay)
       }
       throw new GameCloseTimeoutError()
     },

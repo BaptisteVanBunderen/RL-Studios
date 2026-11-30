@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseManifest } from './manifest'
+import { parseManifest } from './packs/manifest'
 import { parseInlines, parseMarkdown, type Block } from './markdown'
 
 const FENCE = '```'

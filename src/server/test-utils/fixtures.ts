@@ -5,11 +5,6 @@ import type { PackSource } from '../OverlayServer'
 
 export const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 1, 2, 255])
 
-/**
- * Crée sur disque un pack de test dans `<base>/overlays/demo` et renvoie sa description chargée.
- * Un fichier `secret.txt` est placé à côté du pack ET dans un dossier voisin au nom proche
- * (`demo-evil`) : aucune requête ne doit jamais les atteindre.
- */
 export async function createDemoPack(base: string): Promise<LoadedPack> {
   const overlays = join(base, 'overlays')
   const dir = join(overlays, 'demo')
@@ -58,7 +53,6 @@ export async function createDemoPack(base: string): Promise<LoadedPack> {
       { id: 'vide', name: 'Aucune donnée', entry: 'index.html', size: { width: 10, height: 10 } }
     ]
   }
-  // Le manifeste existe aussi sur disque : PackLoader le relit tel quel.
   await writeFile(join(dir, 'manifest.json'), JSON.stringify(raw, null, 2))
 
   const result = parseManifest(raw)
@@ -66,7 +60,6 @@ export async function createDemoPack(base: string): Promise<LoadedPack> {
   return { id: 'demo', dir, manifest: result.manifest, warnings: [] }
 }
 
-/** Source de packs en mémoire ; `packs` peut être modifiée par le test (retirer un pack…). */
 export function packSource(packs: Map<string, LoadedPack>): PackSource {
   return {
     getPack: (id) => packs.get(id),

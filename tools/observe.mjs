@@ -1,21 +1,3 @@
-// observe.mjs — À laisser tourner pendant que tu joues normalement.
-//
-// Couvre deux points ouverts de la P0 :
-//   1. Valider la règle de résultat (ff adverse, abandon, leave pendant le replay)
-//   2. Relever les PlaylistId de chaque mode (classé, 1v1, 3v3, extra modes...)
-//
-// Usage :
-//   npm i ws
-//   node observe.mjs            (enregistrement allégé, ~1 UpdateState/s)
-//   node observe.mjs --full     (enregistre toutes les trames, attention à la taille)
-//
-// Produit, dans captures/ :
-//   <date>_observe.jsonl  trames (même format que capture.mjs, rejouable)
-//   matches.jsonl         un résumé par match (cumulé entre les lancements)
-//   playlists.json        les PlaylistId vus, avec arènes et formats (cumulé)
-//
-// Après chaque match, le terminal affiche ce que la règle de résultat a conclu.
-// Si ça ne correspond pas à ce qui s'est passé en vrai, note-le : c'est ça qu'on cherche.
 
 import fs from 'fs'
 import path from 'path'
@@ -24,7 +6,7 @@ import WebSocket from 'ws'
 const PORT = 49124
 const FULL = process.argv.includes('--full')
 const DIR = 'captures'
-const MIN_MATCH_SEC = Number(process.env.RL_MIN_MATCH_SEC ?? 10) // en dessous : match fantôme ignoré
+const MIN_MATCH_SEC = Number(process.env.RL_MIN_MATCH_SEC ?? 10)
 fs.mkdirSync(DIR, { recursive: true })
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
@@ -33,7 +15,6 @@ const matchesFile = path.join(DIR, 'matches.jsonl')
 const playlistsFile = path.join(DIR, 'playlists.json')
 const frames = fs.createWriteStream(framesFile, { flags: 'a' })
 
-// IDs connus de la communauté, À CONFIRMER : c'est justement le but du script
 const HINTS = {
   1: 'Duel (non classé ?)', 2: 'Doubles (non classé)', 3: 'Standard (non classé ?)', 4: 'Chaos ?',
   6: 'Partie privée', 8: 'Exhibition hors ligne ?', 9: 'Freeplay / entraînement',
@@ -44,13 +25,11 @@ const t0 = Date.now()
 const now = () => Date.now() - t0
 const sec = (ms) => (ms / 1000).toFixed(1) + 's'
 
-// ── Enregistrement allégé ─────────────────────────────────────────────
 let lastKeptUpdate = -Infinity
 let lastSignature = ''
 function keepFrame(raw, event, data) {
   if (FULL || event !== 'UpdateState') return true
   const g = data.Game ?? {}
-  // On garde toujours une trame quand quelque chose d'important change
   const sig = JSON.stringify([
     g.bHasWinner, g.bReplay, g.bOvertime, g.PlaylistId, g.Target?.TeamNum,
     (g.Teams ?? []).map((t) => t.Score), (data.Players ?? []).length,
@@ -60,7 +39,6 @@ function keepFrame(raw, event, data) {
   return false
 }
 
-// ── Suivi d'un match ──────────────────────────────────────────────────
 let match = null
 
 function newMatch(guid) {
@@ -96,7 +74,6 @@ function onUpdateState(d) {
   }
   match.teamSizes = [Math.max(match.teamSizes[0], sizes[0]), Math.max(match.teamSizes[1], sizes[1])]
 
-  // Joueur local = Target, hors replay (de but ou d'historique)
   if (!g.bReplay && !('Frame' in g) && g.bHasTarget && g.Target?.Name) {
     const t = g.Target
     if (t.TeamNum === 0 || t.TeamNum === 1) {
@@ -120,8 +97,6 @@ function onEvent(event, d) {
       log(`Replay d'historique chargé (${d.FileName}) → ignoré pour la session`)
       break
     case 'MatchCreated':
-      // Des trames peuvent précéder MatchCreated de quelques dixièmes de seconde :
-      // on garde le match en cours s'il vient juste de commencer, sinon on repart de zéro
       if (!match || now() - match.startedAt > 5000) match = newMatch(d.MatchGuid)
       break
     case 'StatfeedEvent':
@@ -152,7 +127,6 @@ function onEvent(event, d) {
   }
 }
 
-// ── Règle de résultat proposée (architecture-et-manifeste.md) ─────────
 function applyRule(m) {
   if (m.myTeam === null) return { result: 'inconnu', why: 'joueur local jamais identifié' }
   if (m.matchEnded) {
@@ -184,7 +158,6 @@ function finishMatch() {
   const duration = (m.destroyedAt - m.startedAt) / 1000
   const format = `${m.teamSizes[0]}v${m.teamSizes[1]}`
 
-  // Freeplay et matchs fantômes très courts : on note la playlist et c'est tout
   recordPlaylist(m, format)
   if (m.playlistId === 9 || duration < MIN_MATCH_SEC) {
     log(`(PlaylistId ${m.playlistId}, ${m.arena}, ${duration.toFixed(0)}s — ignoré)`)
@@ -235,7 +208,6 @@ function recordPlaylist(m, format) {
   fs.writeFileSync(playlistsFile, JSON.stringify(all, null, 2))
 }
 
-// ── Connexion ─────────────────────────────────────────────────────────
 function log(msg) { console.log(`${sec(now()).padStart(8)}  ${msg}`) }
 
 function handle(raw) {

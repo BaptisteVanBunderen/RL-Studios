@@ -2,10 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ModuleSummary, PacksSnapshot, Rect } from '@core/index'
 import { OverlayWindowManager, type OverlayWindow, type WindowHost } from './OverlayWindowManager'
 
-// ---------------------------------------------------------------------------------------------
-// Faux hôte : enregistre ce que le gestionnaire demande, comme le ferait Electron
-// ---------------------------------------------------------------------------------------------
-
 class FakeWindow implements OverlayWindow {
   log: string[] = []
   loaded: string[] = []
@@ -41,7 +37,7 @@ class FakeWindow implements OverlayWindow {
   }
   close(): void {
     this.closed = true
-    this.closedListeners.forEach((l) => l()) // Electron émet « closed » à la fermeture
+    this.closedListeners.forEach((l) => l())
   }
   onClosed(listener: () => void): void {
     this.closedListeners.push(listener)
@@ -49,7 +45,6 @@ class FakeWindow implements OverlayWindow {
   onCrashed(listener: () => void): void {
     this.crashListeners.push(listener)
   }
-  /** Simule une fermeture par le système (pas demandée par le gestionnaire). */
   closeBySystem(): void {
     this.closed = true
     this.closedListeners.forEach((l) => l())
@@ -89,7 +84,6 @@ class FakeHost implements WindowHost {
   get listenerCount(): number {
     return this.listeners.size
   }
-  /** La fenêtre vivante d'un module, ou `undefined`. */
   alive(key: string): FakeWindow | undefined {
     return this.windows.find((w) => w.key === key && !w.closed)
   }
@@ -235,7 +229,7 @@ describe('OverlayWindowManager', () => {
       const w = host.alive('p/a')!
       expect(w.bounds).toMatchObject({ x: 100, y: 200 })
       expect(w.log).toEqual(['setBounds'])
-      expect(host.windows).toHaveLength(1) // même fenêtre, pas de réouverture
+      expect(host.windows).toHaveLength(1)
     })
 
     it('masque et réaffiche les fenêtres sans les fermer, y compris celles ouvertes ensuite', () => {
@@ -246,12 +240,12 @@ describe('OverlayWindowManager', () => {
       expect(a.visible).toBe(false)
 
       manager.sync(snapshot(module('p/a'), module('p/b')))
-      expect(host.alive('p/b')?.visible).toBe(false) // ouverte pendant que tout est masqué
+      expect(host.alive('p/b')?.visible).toBe(false)
 
       manager.setVisible(true)
       expect(a.visible).toBe(true)
       expect(host.alive('p/b')?.visible).toBe(true)
-      expect(host.windows).toHaveLength(2) // rien n'a été rouvert
+      expect(host.windows).toHaveLength(2)
     })
 
     it('change l’échelle d’une fenêtre ouverte : taille et zoom', () => {
@@ -274,7 +268,7 @@ describe('OverlayWindowManager', () => {
     it('un écran devenu plus petit rapatrie les overlays (sans nouvel état des packs)', () => {
       create()
       manager.sync(snapshot(module('p/a', { position: { anchor: 'top-right', x: 20, y: 20 } })))
-      expect(host.alive('p/a')?.bounds.x).toBe(1500) // 1920 - 400 - 20
+      expect(host.alive('p/a')?.bounds.x).toBe(1500)
 
       host.displayChanged({ x: 0, y: 0, width: 800, height: 600 })
       expect(host.alive('p/a')?.bounds).toMatchObject({ x: 380, y: 20 })

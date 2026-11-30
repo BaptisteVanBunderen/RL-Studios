@@ -1,9 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import { IPC_EVENTS, IPC_INVOKE } from '@core/ipcChannels'
+import { IPC_EVENTS, IPC_INVOKE } from '@core/app/ipcChannels'
 import type { RlStudioApi, Unsubscribe } from '@core/index'
-
-// Preload du CLIENT uniquement (les fenêtres d'overlay n'en ont pas). Il n'expose que cette API
-// typée, jamais `ipcRenderer` lui-même : le client ne peut appeler que ce qui est listé ici.
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): Unsubscribe {
   const handler = (_event: IpcRendererEvent, payload: T): void => listener(payload)
@@ -34,6 +31,7 @@ const api: RlStudioApi = {
   configureStatsApi: (rate) => ipcRenderer.invoke(IPC_INVOKE.configureStatsApi, rate),
   restoreStatsApi: () => ipcRenderer.invoke(IPC_INVOKE.restoreStatsApi),
   restartGame: () => ipcRenderer.invoke(IPC_INVOKE.restartGame),
+  closeGame: () => ipcRenderer.invoke(IPC_INVOKE.closeGame),
   setGameHud: (visible) => ipcRenderer.invoke(IPC_INVOKE.setGameHud, visible),
   setDisplay: (displayId) => ipcRenderer.invoke(IPC_INVOKE.setDisplay, displayId),
   setOverlaysVisible: (visible) => ipcRenderer.invoke(IPC_INVOKE.setOverlaysVisible, visible),

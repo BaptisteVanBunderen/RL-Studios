@@ -22,7 +22,6 @@ describe('Services : position et échelle des modules', () => {
   })
 
   async function create(): Promise<Services> {
-    // Port de jeu 1 : jamais ouvert, la connexion échoue sans toucher au vrai jeu (49124).
     const services = new Services({
       configFile,
       overlaysDir: join(base, 'overlays'),
